@@ -117,7 +117,7 @@ class AdminEmailTemplateController extends Controller
         $def = EmailTemplateRegistry::get($key)['defaults'];
 
         return response()->json([
-            'subject' => EmailTemplate::fill(($input['subject'] ?? '') !== '' ? $input['subject'] : $def['subject'], $vars),
+            'subject' => EmailTemplate::fillPlaceholders(($input['subject'] ?? '') !== '' ? $input['subject'] : $def['subject'], $vars),
             'html'    => view('emails.cms_template', $this->viewData($key, $input))->render(),
         ]);
     }
@@ -132,7 +132,7 @@ class AdminEmailTemplateController extends Controller
         $input = $request->only(['subject', 'heading', 'body', 'button_label']);
         $vars = EmailTemplateRegistry::sampleVars($key);
         $def = EmailTemplateRegistry::get($key)['defaults'];
-        $subject = '[Test] ' . EmailTemplate::fill(($input['subject'] ?? '') !== '' ? $input['subject'] : $def['subject'], $vars);
+        $subject = '[Test] ' . EmailTemplate::fillPlaceholders(($input['subject'] ?? '') !== '' ? $input['subject'] : $def['subject'], $vars);
         $html = view('emails.cms_template', $this->viewData($key, $input))->render();
 
         Mail::html($html, fn ($m) => $m->to($to)->subject($subject));

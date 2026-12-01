@@ -45,7 +45,7 @@ trait UsesEmailTemplate
         $row = EmailTemplate::forKey($this->emailTemplateKey());
         $subject = trim((string) $row?->subject);
 
-        return $subject !== '' ? EmailTemplate::fill($subject, $this->emailTemplateVars()) : $default;
+        return $subject !== '' ? EmailTemplate::fillPlaceholders($subject, $this->emailTemplateVars()) : $default;
     }
 
     /** True when the admin replaced the designed body with their own text. */

@@ -41,7 +41,7 @@ class EmailTemplate extends Model
     }
 
     /** Replace {placeholders} in plain text (subjects, headings, button labels). */
-    public static function fill(?string $text, array $vars): string
+    public static function fillPlaceholders(?string $text, array $vars): string
     {
         $text = (string) $text;
         return preg_replace_callback('/\{([a-z0-9_]+)\}/i', function ($m) use ($vars) {
@@ -79,9 +79,9 @@ class EmailTemplate extends Model
         array $details = [],
     ): array {
         return [
-            'heading'     => self::fill($heading, $vars),
+            'heading'     => self::fillPlaceholders($heading, $vars),
             'bodyHtml'    => self::paragraphs($body, $vars),
-            'buttonLabel' => trim(self::fill($button, $vars)),
+            'buttonLabel' => trim(self::fillPlaceholders($button, $vars)),
             'buttonUrl'   => $buttonUrl,
             'details'     => array_filter($details, fn ($v) => $v !== null && $v !== ''),
         ];
