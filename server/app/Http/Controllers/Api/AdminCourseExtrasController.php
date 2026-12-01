@@ -180,6 +180,40 @@ class AdminCourseExtrasController extends Controller
         return response()->json(['message' => 'Slashed prices saved', 'compare_prices' => $out]);
     }
 
+    /**
+     * PUT /api/admin/courses/{courseId}/layout   { page_layout: {main:[{key,show}], side:[…]} }
+     * Section order + show/hide on this course's details page.
+     */
+    public function updateLayout(Request $request, string $courseId): JsonResponse
+    {
+        $course = Course::where('course_id', $courseId)->firstOrFail();
+        $request->validate(['page_layout' => 'required|array', 'page_layout.main' => 'nullable|array|max:30', 'page_layout.side' => 'nullable|array|max:30']);
+
+        $layout = \App\Support\CourseLayout::sanitize($request->input('page_layout'));
+        $course->update(['page_layout' => $layout]);
+
+        return response()->json(['message' => 'Page layout saved', 'page_layout' => $layout]);
+    }
+
+    /**
+     * POST /api/admin/courses/layout/apply-all   { page_layout }
+     * Use the same layout on every course.
+     */
+    public function applyLayoutToAll(Request $request): JsonResponse
+    {
+        $request->validate(['page_layout' => 'required|array']);
+        $layout = \App\Support\CourseLayout::sanitize($request->input('page_layout'));
+        $count = 0;
+        Course::query()->select(['id'])->chunkById(200, function ($courses) use ($layout, &$count) {
+            foreach ($courses as $c) {
+                Course::whereKey($c->id)->update(['page_layout' => json_encode($layout)]);
+                $count++;
+            }
+        });
+
+        return response()->json(['message' => "Layout applied to {$count} courses", 'page_layout' => $layout, 'count' => $count]);
+    }
+
     private function safeUrl(mixed $url): ?string
     {
         $url = trim((string) $url);

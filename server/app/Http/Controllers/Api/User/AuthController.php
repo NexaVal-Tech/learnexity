@@ -112,7 +112,7 @@ class AuthController extends Controller
             . '/user/auth/verify-email?' . http_build_query(['email' => $email, 'token' => $token]);
 
         try {
-            Mail::to($email)->queue(new RegistrationLinkMail($url));
+            Mail::to($email)->queue((new RegistrationLinkMail($url))->onQueue('emails'));
         } catch (\Throwable $e) {
             Log::error('❌ [REGISTER-LINK] Failed to send email', ['error' => $e->getMessage()]);
             return response()->json(['message' => 'Could not send the verification email. Please try again.'], 500);
@@ -268,7 +268,7 @@ class AuthController extends Controller
         );
 
         try {
-            Mail::to($email)->queue(new RegistrationOtpMail($otp));
+            Mail::to($email)->queue((new RegistrationOtpMail($otp))->onQueue('emails'));
         } catch (\Exception $e) {
             Log::error('❌ [REGISTER-OTP] Failed to send OTP email', ['error' => $e->getMessage()]);
             return response()->json(['message' => 'Could not send verification email. Please try again.'], 500);
@@ -607,7 +607,7 @@ class AuthController extends Controller
         ], now()->addHour());
 
         try {
-            Mail::to($user->email)->queue(new RegistrationOtpMail($otp));
+            Mail::to($user->email)->queue((new RegistrationOtpMail($otp))->onQueue('emails'));
         } catch (\Exception $e) {
             Log::error('❌ [LOGIN-VERIFY] Failed to send code', ['error' => $e->getMessage()]);
             return response()->json(['message' => 'Could not send the code. Please try again.'], 500);

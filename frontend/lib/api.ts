@@ -1362,6 +1362,16 @@ settings: {
         return await adminApi.post(`/api/admin/courses/${courseId}/instructors`, data);
       },
 
+      /** Section order + show/hide on this course's details page. */
+      updateLayout: async (courseId: string, page_layout: import('@/components/courses/courseLayout').CourseLayout): Promise<{ message: string; page_layout: any }> => {
+        return await adminApi.put(`/api/admin/courses/${courseId}/layout`, { page_layout });
+      },
+
+      /** Copy one layout onto every course. */
+      applyLayoutToAll: async (page_layout: import('@/components/courses/courseLayout').CourseLayout): Promise<{ message: string; count: number }> => {
+        return await adminApi.post('/api/admin/courses/layout/apply-all', { page_layout });
+      },
+
       updateComparePrices: async (
         courseId: string,
         compare_prices: ComparePrices

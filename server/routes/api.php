@@ -644,6 +644,8 @@ Route::middleware(['admin.auth', 'throttle:api'])->prefix('admin')->group(functi
         Route::post('/{courseId}/details/salary',            [AdminCourseController::class, 'upsertSalary']);
         Route::post('/{courseId}/instructors',               [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'syncInstructors']);
         Route::put('/{courseId}/compare-prices',             [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'updateComparePrices']);
+        Route::put('/{courseId}/layout',                     [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'updateLayout']);
+        Route::post('/layout/apply-all',                     [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'applyLayoutToAll']);
 
         Route::prefix('{courseId}/details')->group(function () {
             Route::post('/tools',         [AdminCourseDetailsController::class, 'addTool']);

@@ -13,7 +13,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   X, BookOpen, DollarSign, Clock, BarChart3, Crown, Sparkles,
   Wrench, Star, Briefcase, Building2, Upload, Plus, Trash2,
-  Save, ChevronRight, Image, Check, AlertCircle, Loader2
+  Save, ChevronRight, Image, Check, AlertCircle, Loader2, LayoutList
 } from 'lucide-react';
 import { api, handleApiError } from '@/lib/api';
 import {
@@ -22,6 +22,8 @@ import {
   type InstructorDraft, type ComparePricesDraft,
 } from './CourseExtrasFields';
 import MoneyInput from '@/components/ui/MoneyInput';
+import PageLayoutFields from './PageLayoutFields';
+import { DEFAULT_LAYOUT, normalizeLayout, type CourseLayout } from '@/components/courses/courseLayout';
 import { toast } from 'react-hot-toast';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -44,7 +46,8 @@ type TabId =
   | 'industries'
   | 'salary'
   | 'instructors'
-  | 'compare_prices';
+  | 'compare_prices'
+  | 'layout';
 
 interface Tool {
   id?: number;
@@ -74,6 +77,7 @@ const TABS: { id: TabId; label: string; icon: React.ElementType; disabled?: bool
   { id: 'salary',      label: 'Salary',         icon: DollarSign },
   { id: 'instructors', label: 'Instructors',    icon: Crown      },
   { id: 'compare_prices', label: 'Slashed prices', icon: DollarSign },
+  { id: 'layout',      label: 'Page layout',    icon: LayoutList },
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -247,6 +251,8 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
   const [salary, setSalary] = useState<Salary>({ entry_level: '', mid_level: '', senior_level: '' });
   const [instructors, setInstructors] = useState<InstructorDraft[]>([]);
   const [comparePrices, setComparePrices] = useState<ComparePricesDraft>(emptyComparePrices());
+  const [layout, setLayout] = useState<CourseLayout>(DEFAULT_LAYOUT);
+  const [applyingAll, setApplyingAll] = useState(false);
 
   // ── Load existing data when modal opens ───────────────────────
 
@@ -308,6 +314,7 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
       if (d.industries?.length)   setIndustries(d.industries.map((i: any) => ({ id: i.id, title: i.title, text: i.text })));
       setInstructors(instructorsFromCourse((d as any).instructors));
       setComparePrices(comparePricesFromCourse((d as any).compare_prices));
+      setLayout(normalizeLayout((d as any).page_layout));
       if (d.salary)               setSalary({ entry_level: d.salary.entry_level || '', mid_level: d.salary.mid_level || '', senior_level: d.salary.senior_level || '' });
     } catch {
       // Details may not exist yet — that's fine
@@ -386,6 +393,7 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
         case 'salary':       await saveSalary();         break;
         case 'instructors':  await api.admin.courses.syncInstructors(course.course_id, instructorsToFormData(instructors)); break;
         case 'compare_prices': await api.admin.courses.updateComparePrices(course.course_id, comparePricesToPayload(comparePrices)); break;
+        case 'layout':       await api.admin.courses.updateLayout(course.course_id, layout); break;
       }
       toast.success('Changes saved successfully');
       onSuccess();
@@ -872,6 +880,35 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
                   <div className="space-y-4">
                     <h3 className="text-base font-semibold text-gray-900 dark:text-white">Instructors</h3>
                     <InstructorsFields value={instructors} onChange={setInstructors} />
+                  </div>
+                )}
+
+                {/* ── PAGE LAYOUT ── */}
+                {activeTab === 'layout' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h3 className="text-base font-semibold text-gray-900 dark:text-white">Page layout</h3>
+                      <button
+                        type="button"
+                        disabled={applyingAll}
+                        onClick={async () => {
+                          if (!confirm('Use this exact layout (order + shown/hidden) on EVERY course page? Each course can still be changed afterwards.')) return;
+                          setApplyingAll(true);
+                          try {
+                            const r = await api.admin.courses.applyLayoutToAll(layout);
+                            toast.success(r.message || 'Layout applied to all courses');
+                          } catch (err) {
+                            toast.error(handleApiError(err));
+                          } finally {
+                            setApplyingAll(false);
+                          }
+                        }}
+                        className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-[#4A3AFF] text-[#4A3AFF] hover:bg-[#4A3AFF]/5 disabled:opacity-50"
+                      >
+                        {applyingAll ? <Loader2 size={13} className="animate-spin" /> : null} Apply this layout to all courses
+                      </button>
+                    </div>
+                    <PageLayoutFields value={layout} onChange={setLayout} />
                   </div>
                 )}
 

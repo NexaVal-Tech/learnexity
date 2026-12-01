@@ -660,6 +660,7 @@ class AdminCourseController extends Controller
             'salary'       => $salary,
             'instructors'    => $course->course_instructors ?? [],
             'compare_prices' => $course->compare_prices ?? (object) [],
+            'page_layout'    => \App\Support\CourseLayout::sanitize($course->page_layout ?? []),
         ]);
     }
 

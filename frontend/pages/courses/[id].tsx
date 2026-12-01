@@ -7,7 +7,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { normalizeLayout } from "@/components/courses/courseLayout";
 import { api, Course, handleApiError } from "@/lib/api";
 import { getCourses } from "@/lib/courseCache";
 import { useAuth } from "@/contexts/AuthContext";
@@ -397,6 +398,320 @@ export default function CoursePage() {
   const cardTitle = "text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-4 border-b border-[var(--border-subtle)] pb-4";
   const inset = "lx-inset lx-inset-hover";
 
+  // ── Page layout (order + show/hide set in Admin → Edit course → Page layout) ──
+  const layout = normalizeLayout(course.page_layout);
+  const sideShows = (k: string) => layout.side.some((it) => it.key === k && it.show);
+  const sideInCard = layout.side.filter((it) => it.show && it.key !== "validation").map((it) => it.key);
+
+  const renderValidation = () => (
+                <div className="text-white lx-r shadow-md p-6 border border-white/10" style={{ background: `linear-gradient(135deg, #0b0b14 0%, ${HERO_BG} 100%)` }}>
+                  <div className="flex items-center mb-3">
+                    <BadgeCheck size={24} className="text-[#a59dff] mr-3" />
+                    <h4 className="text-2xl font-semibold">Learnexity Validation</h4>
+                  </div>
+                  <p className="text-sm text-slate-200 mb-2">
+                    Qualified individuals will get <strong>Learnexity Verified</strong>
+                  </p>
+                  <p className="text-sm text-slate-300 leading-relaxed">
+                    Which allows you to join our verified talent pool for potential employment opportunities, projects, and employer partnerships.
+                  </p>
+                </div>
+  );
+
+  const includesList = (
+                  <>
+                    <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">Program Includes</h3>
+                    <ul className="space-y-2.5">
+                      {INCLUDES.map((i) => (
+                        <li key={i} className="flex items-start text-sm text-[var(--text-secondary)]">
+                          <Check size={16} className="mr-2 mt-0.5 flex-shrink-0" style={{ color: BRAND }} /> {i}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+  );
+
+  const structureList = (
+                  <>
+                  <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">Program Structure</h3>
+                  <ul className="space-y-4">
+                    {structure.filter((r) => r.value).map(({ icon: Icon, label, value }) => (
+                      <li key={label} className="flex justify-between items-center gap-4 text-sm border-b border-[var(--border-subtle)] pb-2">
+                        <span className="text-[var(--text-muted)] inline-flex items-center flex-shrink-0">
+                          <Icon size={15} className="mr-2" /> {label}
+                        </span>
+                        <span className="font-semibold text-[var(--text-primary)] text-right capitalize">{value}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  </>
+  );
+
+  const salaryBox = (
+                  <>
+                  {salary && (salary.entry_level || salary.mid_level || salary.senior_level) && (
+                    <div className={`mb-6 p-4 ${inset}`}>
+                      <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wide mb-2">Avg. Earning Potential</p>
+                      <div className="space-y-1.5">
+                        {[
+                          { label: "Entry level", value: salary.entry_level },
+                          { label: "Mid level", value: salary.mid_level },
+                          { label: "Senior level", value: salary.senior_level },
+                        ].filter((r) => r.value).map((r) => (
+                          <div key={r.label} className="flex justify-between items-baseline gap-3">
+                            <span className="text-xs text-[var(--text-muted)]">{r.label}</span>
+                            <span className="font-bold text-[#4A3AFF] dark:text-[#a59dff] text-right">{r.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-2">Global remote opportunities</p>
+                    </div>
+                  )}
+                  </>
+  );
+
+  /** A section in the main column. */
+  const renderMain = (key: string): React.ReactNode => {
+    switch (key) {
+      case "who": return (
+        <>
+              <div className={card}>
+                <h2 className={cardTitle}>Who This Is For</h2>
+                <p className="text-[var(--text-secondary)] text-lg leading-relaxed">{p.who}</p>
+                <div className={`mt-6 p-4 ${inset}`}>
+                  <h4 className="font-semibold text-[var(--text-primary)] mb-2 flex items-center">
+                    <ClipboardCheck size={18} className="mr-2" style={{ color: BRAND }} /> Prerequisites
+                  </h4>
+                  <p className="text-[var(--text-secondary)] text-sm">{p.prereqs}</p>
+                </div>
+              </div>
+        </>
+      );
+      case "learn": return (
+        <>
+              {learnings.length > 0 && (
+                <div className={card}>
+                  <h2 className={`${cardTitle} mb-6`}>By the end of the program, you should be able to:</h2>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {learnings.map((l) => (
+                      <li key={l.id} className="flex items-start">
+                        <CircleCheck size={20} className="mt-0.5 mr-3 flex-shrink-0" style={{ color: BRAND }} />
+                        <span className="text-[var(--text-secondary)]">{l.learning_point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+        </>
+      );
+      case "tools": return (
+        <>
+              {tools.length > 0 && (
+                <div className={card}>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Key Tools &amp; Technologies</h2>
+                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">The stack you'll work with.</p>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                    {tools.map((tool) => {
+                      const icon = tool.icon_url ? imageUrl(tool.icon_url) : tool.icon ? imageUrl(tool.icon) : null;
+                      return (
+                        <div key={tool.id} className={`flex flex-col items-center gap-2 p-3 ${inset} hover:-translate-y-1 transition`} title={tool.name}>
+                          {icon ? (
+                            <img
+                              src={icon}
+                              alt={tool.name}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-10 h-10 object-contain"
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                img.style.display = "none";
+                                const ph = img.nextElementSibling as HTMLElement | null;
+                                if (ph) ph.style.display = "flex";
+                              }}
+                            />
+                          ) : null}
+                          <div
+                            className="w-10 h-10 lx-r-sm items-center justify-center font-bold"
+                            style={{ display: icon ? "none" : "flex", background: `${BRAND}20`, color: BRAND }}
+                          >
+                            {tool.name.charAt(0).toUpperCase()}
+                          </div>
+                          <span className="text-xs text-[var(--text-muted)] font-medium text-center w-full truncate">{tool.name}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+        </>
+      );
+      case "build": return (
+        <>
+              {(course.project || benefits.length > 0) && (
+                <div className={card}>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">What You'll Build</h2>
+                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">Real-world systems for your portfolio.</p>
+                  <div className="space-y-6">
+                    {course.project && (
+                      <div className="p-6 lx-r-sm relative overflow-hidden border" style={{ background: `${BRAND}0d`, borderColor: `${BRAND}33` }}>
+                        <div className="absolute top-0 right-0 text-white text-xs font-bold px-3 py-1 rounded-bl-lg" style={{ background: BRAND }}>
+                          CAPSTONE
+                        </div>
+                        <h3 className="font-semibold text-lg text-[var(--text-primary)] mb-1 pr-20">Capstone Project</h3>
+                        <p className="text-[var(--text-secondary)] text-sm">{course.project}</p>
+                      </div>
+                    )}
+                    {benefits.length > 0 && (
+                      <>
+                        <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)] pt-2">Key Benefits</p>
+                        {benefits.map((b, i) => (
+                          <div key={b.id} className={`${inset} p-6 relative overflow-hidden`}>
+                            <div className="absolute top-0 left-0 w-1 h-full" style={{ background: i % 2 ? "#7c70ff" : BRAND }} />
+                            <h3 className="font-semibold text-lg text-[var(--text-primary)] mb-2 flex items-center">
+                              <Star size={16} className="mr-2 flex-shrink-0" style={{ color: BRAND }} fill="currentColor" />
+                              {b.title}
+                            </h3>
+                            <p className="text-[var(--text-secondary)] text-sm">{b.text}</p>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+        </>
+      );
+      case "job_roles": return (
+        <>
+              {careerPaths.length > 0 && (
+                <div className={card}>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Job Roles</h2>
+                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">
+                    The roles this program prepares you for — from your first job to senior positions.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div className="space-y-3">
+                      {CAREER_LEVELS.map(({ key, label }) => {
+                        const positions = careerPaths.filter((cp) => cp.level === key).map((cp) => cp.position).join(", ");
+                        if (!positions) return null;
+                        return (
+                          <div key={key} className={`${inset} p-4 flex items-start gap-3`}>
+                            <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${BRAND}1a`, color: BRAND }}>
+                              <Briefcase size={16} />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-[var(--text-primary)] mb-0.5">{label}</h3>
+                              <p className="text-[var(--text-secondary)] text-sm">{positions}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <CmsImage
+                      src="/images/career-path.png"
+                      alt="Job roles"
+                      width={596}
+                      height={500}
+                      sizes="(min-width: 1024px) 400px, 90vw"
+                      className="w-full object-cover lx-r border border-[var(--border-subtle)]"
+                      style={{ height: "clamp(240px, 30vw, 380px)" }}
+                    />
+                  </div>
+                </div>
+              )}
+        </>
+      );
+      case "industries": return (
+        <>
+              {industries.length > 0 && (
+                <div className={card}>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Industries &amp; Applications</h2>
+                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">
+                    Discover how this course translates into real-world impact across industries.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {industries.map((ind) => (
+                      <div key={ind.id} className={`${inset} p-5 flex items-start gap-3`}>
+                        <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${BRAND}1a`, color: BRAND }}>
+                          <Factory size={16} />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-[var(--text-primary)] mb-1">{ind.title}</h3>
+                          <p className="text-[var(--text-secondary)] text-sm leading-relaxed">{ind.text}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+        </>
+      );
+      case "instructors": return (
+        <>
+              {instructors.length > 0 && (
+                <div className={card}>
+                  <h2 className={cardTitle}>{instructors.length === 1 ? "Your Instructor" : "Your Instructors"}</h2>
+                  <div className={`grid gap-5 ${instructors.length > 1 ? "sm:grid-cols-2" : "max-w-md"}`}>
+                    {instructors.map((ins, i) => <InstructorProfile key={i} ins={ins} inset={inset} />)}
+                  </div>
+                </div>
+              )}
+        </>
+      );
+      case "next": return (
+        <>
+              <div className={card}>
+                <h2 className={cardTitle}>What Comes Next</h2>
+                <p className="text-[var(--text-secondary)] mb-4">After the program, you can use your capability to pursue:</p>
+                <div className="flex flex-wrap gap-3">
+                  {NEXT_STEPS.map((s) => (
+                    <span key={s} className="bg-[var(--surface-alt)] text-[var(--text-secondary)] px-4 py-2 lx-r-sm text-sm font-medium border border-[var(--border-subtle)]">{s}</span>
+                  ))}
+                </div>
+                <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <p className="text-[var(--text-primary)] font-semibold text-lg">
+                    {hasPaidAccess ? "Pick up where you left off." : "Ready to start your journey?"}
+                  </p>
+                  {renderPrimaryCta("px-8 py-3.5 text-base sm:w-auto")}
+                </div>
+              </div>
+        </>
+      );
+      case "commitment": return (
+        <>
+              <div className="text-white lx-r shadow-xl p-6 md:p-8 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #2e1065 0%, #3b1a8a 100%)" }}>
+                <Quote size={64} className="absolute top-4 left-4 opacity-20" style={{ color: "#a78bfa" }} />
+                <div className="relative z-10">
+                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">Our Commitment</h2>
+                  <p className="text-violet-200 font-medium mb-4 text-lg">We don’t believe learning should end with a certificate.</p>
+                  <p className="text-slate-300 mb-4 leading-relaxed">
+                    We are committed to developing practical skills through relevant learning, real-world application, performance validation, and structured support.
+                  </p>
+                  <p className="text-slate-300 leading-relaxed">
+                    Our goal is to help people become more capable, more adaptable, and better prepared to create value as technology and the economy evolve.
+                  </p>
+                </div>
+              </div>
+        </>
+      );
+      // Sidebar sections placed in the main column get their own card.
+      case "includes": return <div className={card}>{includesList}</div>;
+      case "structure": return <div className={card}>{structureList}</div>;
+      case "salary": return salary && (salary.entry_level || salary.mid_level || salary.senior_level) ? <div className={`${card} [&>div]:mb-0`}>{salaryBox}</div> : null;
+      case "validation": return renderValidation();
+      default: return null;
+    }
+  };
+
+  /** A section inside the sidebar card (above the price). */
+  const renderSide = (key: string, last: boolean): React.ReactNode => {
+    const wrap = (node: React.ReactNode) => <div className={last ? "mb-6" : "mb-6 pb-6 border-b border-[var(--border-subtle)]"}>{node}</div>;
+    if (key === "includes") return wrap(includesList);
+    if (key === "structure") return wrap(structureList);
+    if (key === "salary") return salaryBox;
+    return null;
+  };
+
   return (
     <AppLayout>
       <CatalogTheme />
@@ -489,257 +804,14 @@ export default function CoursePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left column */}
             <div className="lg:col-span-2 space-y-8 min-w-0">
-              {/* Who this is for */}
-              <div className={card}>
-                <h2 className={cardTitle}>Who This Is For</h2>
-                <p className="text-[var(--text-secondary)] text-lg leading-relaxed">{p.who}</p>
-                <div className={`mt-6 p-4 ${inset}`}>
-                  <h4 className="font-semibold text-[var(--text-primary)] mb-2 flex items-center">
-                    <ClipboardCheck size={18} className="mr-2" style={{ color: BRAND }} /> Prerequisites
-                  </h4>
-                  <p className="text-[var(--text-secondary)] text-sm">{p.prereqs}</p>
-                </div>
-              </div>
-
-              {/* Outcomes (what you will learn) */}
-              {learnings.length > 0 && (
-                <div className={card}>
-                  <h2 className={`${cardTitle} mb-6`}>By the end of the program, you should be able to:</h2>
-                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {learnings.map((l) => (
-                      <li key={l.id} className="flex items-start">
-                        <CircleCheck size={20} className="mt-0.5 mr-3 flex-shrink-0" style={{ color: BRAND }} />
-                        <span className="text-[var(--text-secondary)]">{l.learning_point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Tools */}
-              {tools.length > 0 && (
-                <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Key Tools &amp; Technologies</h2>
-                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">The stack you'll work with.</p>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
-                    {tools.map((tool) => {
-                      const icon = tool.icon_url ? imageUrl(tool.icon_url) : tool.icon ? imageUrl(tool.icon) : null;
-                      return (
-                        <div key={tool.id} className={`flex flex-col items-center gap-2 p-3 ${inset} hover:-translate-y-1 transition`} title={tool.name}>
-                          {icon ? (
-                            <img
-                              src={icon}
-                              alt={tool.name}
-                              loading="lazy"
-                              decoding="async"
-                              className="w-10 h-10 object-contain"
-                              onError={(e) => {
-                                const img = e.currentTarget;
-                                img.style.display = "none";
-                                const ph = img.nextElementSibling as HTMLElement | null;
-                                if (ph) ph.style.display = "flex";
-                              }}
-                            />
-                          ) : null}
-                          <div
-                            className="w-10 h-10 lx-r-sm items-center justify-center font-bold"
-                            style={{ display: icon ? "none" : "flex", background: `${BRAND}20`, color: BRAND }}
-                          >
-                            {tool.name.charAt(0).toUpperCase()}
-                          </div>
-                          <span className="text-xs text-[var(--text-muted)] font-medium text-center w-full truncate">{tool.name}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* What you'll build */}
-              {(course.project || benefits.length > 0) && (
-                <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">What You'll Build</h2>
-                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">Real-world systems for your portfolio.</p>
-                  <div className="space-y-6">
-                    {course.project && (
-                      <div className="p-6 lx-r-sm relative overflow-hidden border" style={{ background: `${BRAND}0d`, borderColor: `${BRAND}33` }}>
-                        <div className="absolute top-0 right-0 text-white text-xs font-bold px-3 py-1 rounded-bl-lg" style={{ background: BRAND }}>
-                          CAPSTONE
-                        </div>
-                        <h3 className="font-semibold text-lg text-[var(--text-primary)] mb-1 pr-20">Capstone Project</h3>
-                        <p className="text-[var(--text-secondary)] text-sm">{course.project}</p>
-                      </div>
-                    )}
-                    {benefits.length > 0 && (
-                      <>
-                        <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)] pt-2">Key Benefits</p>
-                        {benefits.map((b, i) => (
-                          <div key={b.id} className={`${inset} p-6 relative overflow-hidden`}>
-                            <div className="absolute top-0 left-0 w-1 h-full" style={{ background: i % 2 ? "#7c70ff" : BRAND }} />
-                            <h3 className="font-semibold text-lg text-[var(--text-primary)] mb-2 flex items-center">
-                              <Star size={16} className="mr-2 flex-shrink-0" style={{ color: BRAND }} fill="currentColor" />
-                              {b.title}
-                            </h3>
-                            <p className="text-[var(--text-secondary)] text-sm">{b.text}</p>
-                          </div>
-                        ))}
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Job roles */}
-              {careerPaths.length > 0 && (
-                <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Job Roles</h2>
-                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">
-                    The roles this program prepares you for — from your first job to senior positions.
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                    <div className="space-y-3">
-                      {CAREER_LEVELS.map(({ key, label }) => {
-                        const positions = careerPaths.filter((cp) => cp.level === key).map((cp) => cp.position).join(", ");
-                        if (!positions) return null;
-                        return (
-                          <div key={key} className={`${inset} p-4 flex items-start gap-3`}>
-                            <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${BRAND}1a`, color: BRAND }}>
-                              <Briefcase size={16} />
-                            </div>
-                            <div>
-                              <h3 className="font-semibold text-[var(--text-primary)] mb-0.5">{label}</h3>
-                              <p className="text-[var(--text-secondary)] text-sm">{positions}</p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <CmsImage
-                      src="/images/career-path.png"
-                      alt="Job roles"
-                      width={596}
-                      height={500}
-                      sizes="(min-width: 1024px) 400px, 90vw"
-                      className="w-full object-cover lx-r border border-[var(--border-subtle)]"
-                      style={{ height: "clamp(240px, 30vw, 380px)" }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Industries */}
-              {industries.length > 0 && (
-                <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Industries &amp; Applications</h2>
-                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">
-                    Discover how this course translates into real-world impact across industries.
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {industries.map((ind) => (
-                      <div key={ind.id} className={`${inset} p-5 flex items-start gap-3`}>
-                        <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${BRAND}1a`, color: BRAND }}>
-                          <Factory size={16} />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-[var(--text-primary)] mb-1">{ind.title}</h3>
-                          <p className="text-[var(--text-secondary)] text-sm leading-relaxed">{ind.text}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Instructors */}
-              {instructors.length > 0 && (
-                <div className={card}>
-                  <h2 className={cardTitle}>{instructors.length === 1 ? "Your Instructor" : "Your Instructors"}</h2>
-                  <div className={`grid gap-5 ${instructors.length > 1 ? "sm:grid-cols-2" : "max-w-md"}`}>
-                    {instructors.map((ins, i) => <InstructorProfile key={i} ins={ins} inset={inset} />)}
-                  </div>
-                </div>
-              )}
-
-              {/* What comes next */}
-              <div className={card}>
-                <h2 className={cardTitle}>What Comes Next</h2>
-                <p className="text-[var(--text-secondary)] mb-4">After the program, you can use your capability to pursue:</p>
-                <div className="flex flex-wrap gap-3">
-                  {NEXT_STEPS.map((s) => (
-                    <span key={s} className="bg-[var(--surface-alt)] text-[var(--text-secondary)] px-4 py-2 lx-r-sm text-sm font-medium border border-[var(--border-subtle)]">{s}</span>
-                  ))}
-                </div>
-                <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <p className="text-[var(--text-primary)] font-semibold text-lg">
-                    {hasPaidAccess ? "Pick up where you left off." : "Ready to start your journey?"}
-                  </p>
-                  {renderPrimaryCta("px-8 py-3.5 text-base sm:w-auto")}
-                </div>
-              </div>
-
-              {/* Our commitment */}
-              <div className="text-white lx-r shadow-xl p-6 md:p-8 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #2e1065 0%, #3b1a8a 100%)" }}>
-                <Quote size={64} className="absolute top-4 left-4 opacity-20" style={{ color: "#a78bfa" }} />
-                <div className="relative z-10">
-                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">Our Commitment</h2>
-                  <p className="text-violet-200 font-medium mb-4 text-lg">We don’t believe learning should end with a certificate.</p>
-                  <p className="text-slate-300 mb-4 leading-relaxed">
-                    We are committed to developing practical skills through relevant learning, real-world application, performance validation, and structured support.
-                  </p>
-                  <p className="text-slate-300 leading-relaxed">
-                    Our goal is to help people become more capable, more adaptable, and better prepared to create value as technology and the economy evolve.
-                  </p>
-                </div>
-              </div>
+              {layout.main.filter((it) => it.show).map((it) => <React.Fragment key={it.key}>{renderMain(it.key)}</React.Fragment>)}
             </div>
 
             {/* Sidebar */}
             <div className="lg:col-span-1">
               <div className="lg:sticky lg:top-28 space-y-6">
                 <div className="lx-card p-6">
-                  {/* Program includes — first, same sizes as Program Structure */}
-                  <div className="mb-6 pb-6 border-b border-[var(--border-subtle)]">
-                    <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">Program Includes</h3>
-                    <ul className="space-y-2.5">
-                      {INCLUDES.map((i) => (
-                        <li key={i} className="flex items-start text-sm text-[var(--text-secondary)]">
-                          <Check size={16} className="mr-2 mt-0.5 flex-shrink-0" style={{ color: BRAND }} /> {i}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">Program Structure</h3>
-                  <ul className="space-y-4 mb-6">
-                    {structure.filter((r) => r.value).map(({ icon: Icon, label, value }) => (
-                      <li key={label} className="flex justify-between items-center gap-4 text-sm border-b border-[var(--border-subtle)] pb-2">
-                        <span className="text-[var(--text-muted)] inline-flex items-center flex-shrink-0">
-                          <Icon size={15} className="mr-2" /> {label}
-                        </span>
-                        <span className="font-semibold text-[var(--text-primary)] text-right capitalize">{value}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {salary && (salary.entry_level || salary.mid_level || salary.senior_level) && (
-                    <div className={`mb-6 p-4 ${inset}`}>
-                      <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wide mb-2">Avg. Earning Potential</p>
-                      <div className="space-y-1.5">
-                        {[
-                          { label: "Entry level", value: salary.entry_level },
-                          { label: "Mid level", value: salary.mid_level },
-                          { label: "Senior level", value: salary.senior_level },
-                        ].filter((r) => r.value).map((r) => (
-                          <div key={r.label} className="flex justify-between items-baseline gap-3">
-                            <span className="text-xs text-[var(--text-muted)]">{r.label}</span>
-                            <span className="font-bold text-[#4A3AFF] dark:text-[#a59dff] text-right">{r.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-2">Global remote opportunities</p>
-                    </div>
-                  )}
-
+                  {sideInCard.map((k, i) => <React.Fragment key={k}>{renderSide(k, i === sideInCard.length - 1)}</React.Fragment>)}
                   {!hasPaidAccess && (
                     <div className="mb-6">
                       <p className="text-sm text-[var(--text-muted)] mb-1">Program Investment</p>
@@ -820,18 +892,7 @@ export default function CoursePage() {
 
                 </div>
 
-                <div className="text-white lx-r shadow-md p-6 border border-white/10" style={{ background: `linear-gradient(135deg, #0b0b14 0%, ${HERO_BG} 100%)` }}>
-                  <div className="flex items-center mb-3">
-                    <BadgeCheck size={24} className="text-[#a59dff] mr-3" />
-                    <h4 className="text-2xl font-semibold">Learnexity Validation</h4>
-                  </div>
-                  <p className="text-sm text-slate-200 mb-2">
-                    Qualified individuals will get <strong>Learnexity Verified</strong>
-                  </p>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Which allows you to join our verified talent pool for potential employment opportunities, projects, and employer partnerships.
-                  </p>
-                </div>
+                {sideShows("validation") && renderValidation()}
               </div>
             </div>
           </div>
@@ -845,7 +906,7 @@ export default function CoursePage() {
             onClick={() => setScholarshipChoice(false)}
           >
             <div className="lx-card w-full max-w-md p-6 sm:p-8 bg-[var(--surface)]" onClick={(e) => e.stopPropagation()}>
-              <p className="lx-label mb-2">🎓 {scholarshipCopy.awardBadge.replace(/awarded/i, "available")}</p>
+              <p className="lx-label mb-2">Scholarship available</p>
               <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-3">{scholarshipCopy.welcomeTitle}</h3>
               <p className="text-[var(--text-secondary)] mb-6 leading-relaxed">
                 {fillCopy(scholarshipCopy.welcomeText, { course: course.title })}

@@ -38,7 +38,10 @@ return [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
-            'queue' => env('DB_QUEUE', 'default'),
+            // Everything goes on the "emails" queue by default — the queue the
+            // worker is proven to process (admin emails always arrived while
+            // sign-up / password-reset emails on "default" did not).
+            'queue' => env('DB_QUEUE', 'emails'),
             // Must be LONGER than the worker's --timeout (300 on the server),
             // or a slow job is handed to a second worker while still running.
             'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 360),
@@ -68,7 +71,7 @@ return [
         'redis' => [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
-            'queue' => env('REDIS_QUEUE', 'default'),
+            'queue' => env('REDIS_QUEUE', 'emails'),
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
             'block_for' => null,
             'after_commit' => false,

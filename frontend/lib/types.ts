@@ -191,6 +191,8 @@ export interface Course {
   salary?: Salary;
   course_instructors?: CourseInstructor[] | null;
   compare_prices?: ComparePrices | null;
+  /** Section order + show/hide on the details page (see components/courses/courseLayout). */
+  page_layout?: import('@/components/courses/courseLayout').CourseLayout | null;
 }
 
 // ===============================

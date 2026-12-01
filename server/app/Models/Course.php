@@ -59,6 +59,7 @@ class Course extends Model
         // Per-course instructors + optional struck-through "was" prices
         'course_instructors',
         'compare_prices',
+        'page_layout',
     ];
 
     protected $casts = [
@@ -91,6 +92,7 @@ class Course extends Model
 
         'course_instructors' => 'array',
         'compare_prices' => 'array',
+        'page_layout'    => 'array',
     ];
 
     // Append learning tracks info to JSON responses
