@@ -412,6 +412,13 @@ Route::middleware(['admin.auth', 'throttle:api'])->prefix('admin')->group(functi
     Route::get('/dashboard', [AdminDashboardController::class, 'index']);
 
     // Team (super-admin-only management of other admin accounts + their permissions)
+    // Database backups — super admins only
+    Route::middleware('admin.super')->prefix('backups')->group(function () {
+        Route::get('/',                 [App\Http\Controllers\Api\AdminBackupController::class, 'index']);
+        Route::post('/run',             [App\Http\Controllers\Api\AdminBackupController::class, 'run'])->middleware('throttle:5,10');
+        Route::get('/{file}/download',  [App\Http\Controllers\Api\AdminBackupController::class, 'download'])->where('file', '[A-Za-z0-9._-]+');
+    });
+
     Route::middleware('admin.super')->prefix('team')->group(function () {
         Route::get('/',        [App\Http\Controllers\Api\AdminManagementController::class, 'index']);
         Route::post('/',       [App\Http\Controllers\Api\AdminManagementController::class, 'store']);

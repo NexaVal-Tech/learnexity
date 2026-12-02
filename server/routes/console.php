@@ -90,3 +90,10 @@ Schedule::command('scholarships:send-countdown-reminders')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/scholarship-countdown-reminders.log'));
 
+// ── Database backup — encrypted, importable .sql, emailed every night ────
+// (see App\Services\DatabaseBackupService, config/backup.php)
+Schedule::command('learnexity:backup')
+    ->dailyAt(config('backup.daily_at', '02:30'))
+    ->name('database-backup')
+    ->withoutOverlapping(30)
+    ->appendOutputTo(storage_path('logs/backups.log'));
