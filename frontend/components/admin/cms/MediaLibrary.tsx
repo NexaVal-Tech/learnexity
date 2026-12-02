@@ -59,9 +59,10 @@ export function MediaLibrary({
     const list = Array.from(files);
     for (const file of list) {
       const isVideo = file.type.startsWith("video/");
-      const limit = isVideo ? 50 : 8;
+      // Videos are uploaded in pieces, so they can be big (long testimonials, hero videos).
+      const limit = isVideo ? 2048 : 8;
       if (file.size > limit * 1024 * 1024) {
-        setUploads((u) => [...u, { name: file.name, pct: 0, error: `Too large (max ${limit} MB)` }]);
+        setUploads((u) => [...u, { name: file.name, pct: 0, error: `Too large (max ${isVideo ? "2 GB" : `${limit} MB`})` }]);
         continue;
       }
       setUploads((u) => [...u, { name: file.name, pct: 0 }]);
@@ -163,7 +164,7 @@ export function MediaLibrary({
       </div>
 
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        Drag & drop files here. Images up to 8 MB (JPG, PNG, WebP, GIF, SVG, AVIF); videos up to 50 MB (MP4, WebM, MOV).
+        Drag & drop files here. Images up to 8 MB (JPG, PNG, WebP, GIF, SVG, AVIF); videos up to 2 GB (MP4, WebM, MOV) — large videos upload in pieces, so keep this tab open until they finish.
       </p>
 
       {message && (

@@ -126,7 +126,12 @@ export const cmsAdmin = {
   listMedia: (params: { type?: "image" | "video"; search?: string; page?: number; per_page?: number }) =>
     adminApi.get<{ data: CmsMediaItem[]; current_page: number; last_page: number; total: number }>("/api/admin/cms/media", { params }),
 
-  uploadMedia: (file: File, alt?: string, onProgress?: (pct: number) => void) => {
+  uploadMedia: async (file: File, alt?: string, onProgress?: (pct: number) => void, signal?: AbortSignal): Promise<{ media: CmsMediaItem }> => {
+    const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
+    // Videos go up in small pieces, so their size isn't limited by the
+    // server's per-request upload limit.
+    if (isVideo) return uploadVideoInChunks(file, alt, onProgress, signal);
+
     const form = new FormData();
     form.append("file", file);
     if (alt) form.append("alt", alt);
@@ -187,4 +192,67 @@ export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/**
+ * Chunked video upload: start → send each piece in order (retried up to 3
+ * times on a dropped connection) → finish. Progress is reported 0–100.
+ */
+async function uploadVideoInChunks(
+  file: File,
+  alt?: string,
+  onProgress?: (pct: number) => void,
+  signal?: AbortSignal
+): Promise<{ media: CmsMediaItem }> {
+  const start = await adminApi.post<{ upload_id: string; chunk_size: number }>("/api/admin/cms/media/chunked/start", {
+    name: file.name,
+    size: file.size,
+  });
+  const id = start.upload_id;
+  let size = start.chunk_size || 4 * 1024 * 1024;
+
+  try {
+    let offset = 0;
+    let index = 0;
+    while (offset < file.size) {
+      if (signal?.aborted) throw new Error("Upload cancelled");
+      const piece = file.slice(offset, Math.min(file.size, offset + size));
+      let attempt = 0;
+      let shrink = false;
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        try {
+          await adminApi.post(`/api/admin/cms/media/chunked/${id}`, piece, {
+            params: { index },
+            timeout: 5 * 60 * 1000,
+            signal,
+            onUploadProgress: (e) => {
+              if (onProgress) onProgress(Math.min(99, Math.round(((offset + (e.loaded ?? 0)) / file.size) * 100)));
+            },
+          });
+          break;
+        } catch (err: any) {
+          const status = err?.response?.status;
+          // Server (nginx) refuses pieces this big → send smaller pieces.
+          if (status === 413 && size > 256 * 1024) {
+            size = Math.floor(size / 2);
+            shrink = true;
+            break;
+          }
+          if (signal?.aborted || (status && status < 500 && status !== 408 && status !== 429) || ++attempt >= 3) throw err;
+          await new Promise((r) => setTimeout(r, 1500 * attempt));
+        }
+      }
+      if (shrink) continue; // resend this part of the file in smaller pieces
+      offset += piece.size;
+      index++;
+      onProgress?.(Math.min(99, Math.round((offset / file.size) * 100)));
+    }
+    const done = await adminApi.post<{ media: CmsMediaItem }>(`/api/admin/cms/media/chunked/${id}/finish`, { alt: alt || null }, { timeout: 5 * 60 * 1000 });
+    onProgress?.(100);
+    return done;
+  } catch (err) {
+    adminApi.delete(`/api/admin/cms/media/chunked/${id}`).catch(() => {});
+    throw err;
+  }
 }

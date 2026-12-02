@@ -480,6 +480,13 @@ Route::middleware(['admin.auth', 'throttle:api'])->prefix('admin')->group(functi
 
         Route::get('/media',          [AdminCmsMediaController::class, 'index']);
         Route::post('/media',         [AdminCmsMediaController::class, 'store']);
+        // Large videos in pieces (own, higher rate limit: one request per piece)
+        Route::withoutMiddleware('throttle:api')->middleware('throttle:900,1')->prefix('media/chunked')->group(function () {
+            Route::post('/start',            [\App\Http\Controllers\Api\AdminCmsChunkedUploadController::class, 'start']);
+            Route::post('/{id}',             [\App\Http\Controllers\Api\AdminCmsChunkedUploadController::class, 'chunk']);
+            Route::post('/{id}/finish',      [\App\Http\Controllers\Api\AdminCmsChunkedUploadController::class, 'finish']);
+            Route::delete('/{id}',           [\App\Http\Controllers\Api\AdminCmsChunkedUploadController::class, 'cancel']);
+        });
         Route::patch('/media/{id}',   [AdminCmsMediaController::class, 'update'])->whereNumber('id');
         Route::delete('/media/{id}',  [AdminCmsMediaController::class, 'destroy'])->whereNumber('id');
 

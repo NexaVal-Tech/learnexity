@@ -35,6 +35,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Largest video the CMS media library accepts (uploaded in pieces).
+    'cms_video_max_mb' => (int) env('CMS_VIDEO_MAX_MB', 2048),
+
     'frontend_url' => env('FRONTEND_URL', 'https://learnexity.org'),
 
     // Where "new student / payment / application" notices go. Read through

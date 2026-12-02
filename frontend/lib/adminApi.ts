@@ -247,13 +247,15 @@ export const adminApi = {
 // adminApi.ts — fix the post method
   post: async <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> => {
     const isFormData = data instanceof FormData;
+    // Raw file pieces (chunked uploads) keep their own content type.
+    const isBinary = (typeof Blob !== 'undefined' && data instanceof Blob) || data instanceof ArrayBuffer;
 
     const finalConfig: AxiosRequestConfig = {
       ...config,
       headers: {
-        ...config?.headers,
         // ✅ Remove Content-Type for FormData so axios sets it with the boundary
-        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(isFormData ? {} : isBinary ? { 'Content-Type': 'application/octet-stream' } : { 'Content-Type': 'application/json' }),
+        ...config?.headers,
       },
     };
 
