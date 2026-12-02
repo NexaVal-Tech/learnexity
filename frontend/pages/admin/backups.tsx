@@ -1,4 +1,7 @@
 // pages/admin/backups.tsx — Admin → Backups (super admins only).
+// Not in the sidebar: reached from a small link on Team Management, and
+// locked behind the backup password (checked on the server, which then
+// gives a 15-minute access token kept only in memory).
 // Shows the backup setup, the last result, the copies kept on the server
 // (downloadable), and a "Back up now" button. Backups are encrypted zips
 // containing a standard MySQL .sql dump, emailed to the backup address.
@@ -6,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 import AdminLayout from '@/components/layouts/AdminLayout';
 import AdminRouteGuard from '@/components/admin/AdminRouteGuard';
 import { adminApi, handleAdminApiError } from '@/lib/adminApi';
-import { Loader2, DatabaseBackup, Download, RefreshCw } from 'lucide-react';
+import { Loader2, DatabaseBackup, Download, RefreshCw, Lock } from 'lucide-react';
 
 interface BackupFile { file: string; size: number; created_at: string }
 interface Status {
@@ -28,28 +31,56 @@ export default function AdminBackupsPage() {
   const [running, setRunning] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [pw, setPw] = useState('');
+  const [unlocking, setUnlocking] = useState(false);
+  const headers = () => ({ 'X-Backup-Token': token ?? '' });
+
+  // Locked again after the token's 15 minutes (or on a 423 from the server).
+  const relock = (text = 'Locked again for safety — enter the backup password to continue.') => {
+    setToken(null); setData(null); setMsg({ ok: false, text });
+  };
+  const isLockedError = (e: any) => e?.response?.status === 423;
+
+  const unlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pw) return;
+    try {
+      setUnlocking(true); setMsg(null);
+      const r = await adminApi.post<{ token: string; expires_in: number }>('/api/admin/backups/unlock', { password: pw });
+      setToken(r.token);
+      setPw('');
+      setTimeout(() => relock(), r.expires_in * 1000);
+    } catch (err) {
+      setMsg({ ok: false, text: handleAdminApiError(err) });
+    } finally {
+      setUnlocking(false);
+    }
+  };
 
   const load = async () => {
+    if (!token) return;
     try {
       setLoading(true);
-      setData(await adminApi.get<Status>('/api/admin/backups'));
+      setData(await adminApi.get<Status>('/api/admin/backups', { headers: headers() }));
     } catch (e) {
-      setMsg({ ok: false, text: handleAdminApiError(e) });
+      if (isLockedError(e)) relock(); else setMsg({ ok: false, text: handleAdminApiError(e) });
     } finally {
       setLoading(false);
     }
   };
-  useEffect(() => { load(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [token]);
 
   const runNow = async () => {
     if (!confirm(`Create a database backup now and email it to ${data?.recipient}?`)) return;
     try {
       setRunning(true); setMsg(null);
-      const r = await adminApi.post<{ message: string }>('/api/admin/backups/run');
+      const r = await adminApi.post<{ message: string }>('/api/admin/backups/run', {}, { headers: headers() });
       setMsg({ ok: true, text: r.message });
       setTimeout(load, 15000);
     } catch (e) {
-      setMsg({ ok: false, text: handleAdminApiError(e) });
+      if (isLockedError(e)) relock(); else setMsg({ ok: false, text: handleAdminApiError(e) });
     } finally {
       setRunning(false);
     }
@@ -58,17 +89,48 @@ export default function AdminBackupsPage() {
   const download = async (file: string) => {
     try {
       setDownloading(file);
-      const blob = await adminApi.get<Blob>(`/api/admin/backups/${encodeURIComponent(file)}/download`, { responseType: 'blob' });
+      const blob = await adminApi.get<Blob>(`/api/admin/backups/${encodeURIComponent(file)}/download`, { responseType: 'blob', headers: headers() });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
-      setMsg({ ok: false, text: handleAdminApiError(e) });
+      if (isLockedError(e)) relock(); else setMsg({ ok: false, text: handleAdminApiError(e) });
     } finally {
       setDownloading(null);
     }
   };
+
+  if (!token) {
+    return (
+      <AdminRouteGuard requireSuperAdmin>
+        <AdminLayout>
+          <div className="p-6 flex justify-center">
+            <form onSubmit={unlock} className={`${CARD} w-full max-w-sm p-6 mt-10 space-y-4`}>
+              <div className="flex items-center gap-2">
+                <Lock size={18} className="text-[#4A3AFF]" />
+                <h1 className="text-lg font-semibold text-gray-900 dark:text-white">Database backups</h1>
+              </div>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Enter the backup password to continue.</p>
+              <input
+                type="password"
+                autoFocus
+                autoComplete="off"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+                className="w-full px-3 py-2.5 text-sm border border-gray-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#4A3AFF]/30"
+                placeholder="Backup password"
+              />
+              {msg && <p className={`text-sm ${msg.ok ? 'text-[#4A3AFF]' : 'text-red-600'}`}>{msg.text}</p>}
+              <button type="submit" disabled={unlocking || !pw} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-[#4A3AFF] text-white disabled:opacity-50">
+                {unlocking ? <Loader2 size={15} className="animate-spin" /> : null} Unlock
+              </button>
+            </form>
+          </div>
+        </AdminLayout>
+      </AdminRouteGuard>
+    );
+  }
 
   return (
     <AdminRouteGuard requireSuperAdmin>

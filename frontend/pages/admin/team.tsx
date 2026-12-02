@@ -386,6 +386,11 @@ export default function AdminTeamPage() {
         )}
 
         {/* Toast */}
+        {/* Discreet entry to the password-locked backups page */}
+        <div className="px-6 pb-8 pt-2 text-right">
+          <a href="/admin/backups" className="text-xs text-gray-400 dark:text-gray-500 hover:text-[#4A3AFF] hover:underline">Database backups</a>
+        </div>
+
         {toast && (
           <div className={`fixed bottom-5 right-5 z-50 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-medium flex items-center gap-2 ${toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'}`}>
             {toast.type === 'success' ? <CheckCircle size={16} /> : <XCircle size={16} />}

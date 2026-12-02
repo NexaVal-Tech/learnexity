@@ -6,7 +6,6 @@ import { useRouter } from 'next/router';
 import {
   Tv,
   Megaphone,
-  DatabaseBackup,
   Home,
   GraduationCap,
   BookCopy,
@@ -111,19 +110,6 @@ const Sidebar = () => {
         })}
 
         <div className="mt-8 border-t border-gray-100 dark:border-white/10 pt-4 space-y-1">
-            {admin?.is_super_admin && (
-              <Link
-                href="/admin/backups"
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  router.pathname === '/admin/backups'
-                    ? 'bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white'
-                }`}
-              >
-                <DatabaseBackup size={20} className={router.pathname === '/admin/backups' ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'} />
-                Database Backups
-              </Link>
-            )}
             {admin?.is_super_admin && (
               <Link
                 href="/admin/team"
