@@ -54,11 +54,11 @@ class LandingPageDefaults
                 'heading' => 'Everything you need to compete for global roles',
                 'image'   => 'assets/gain.jpg',
                 'items'   => [
-                    ['title' => 'In-Demand Technical Skills', 'text' => 'Develop practical, market-relevant skills aligned with the evolving technology landscape.'],
-                    ['title' => 'USA Job Market Readiness', 'text' => 'Understand employer expectations, professional standards, and how to position your skills for US-based opportunities.'],
-                    ['title' => 'Remote Career and Freelance Preparation', 'text' => 'Learn how to identify opportunities, strengthen your professional profile, and position yourself for remote roles, freelance projects, and global clients.'],
-                    ['title' => 'USA Workplace Culture and Professional Etiquette', 'text' => 'Understand US workplace culture, communication, professional etiquette, and expectations.'],
-                    ['title' => 'Microsoft/AWS Certification Guidance', 'text' => 'Get guidance toward relevant Microsoft and AWS certifications for eligible programs.'],
+                    ['title' => 'In-Demand Technical Skills', 'format' => 'text', 'text' => 'Develop practical, market-relevant skills aligned with the evolving technology landscape.'],
+                    ['title' => 'USA Job Market Readiness', 'format' => 'text', 'text' => 'Understand employer expectations, professional standards, and how to position your skills for US-based opportunities.'],
+                    ['title' => 'Remote Career and Freelance Preparation', 'format' => 'text', 'text' => 'Learn how to identify opportunities, strengthen your professional profile, and position yourself for remote roles, freelance projects, and global clients.'],
+                    ['title' => 'USA Workplace Culture and Professional Etiquette', 'format' => 'text', 'text' => 'Understand US workplace culture, communication, professional etiquette, and expectations.'],
+                    ['title' => 'Microsoft/AWS Certification Guidance', 'format' => 'text', 'text' => 'Get guidance toward relevant Microsoft and AWS certifications for eligible programs.'],
                 ],
             ],
 
@@ -226,6 +226,9 @@ class LandingPageDefaults
         if (in_array($key, ['regular_usd', 'regular_ngn'], true)) {
             if ($value === null || $value === '' || !is_numeric($value)) return null;
             return round(max(0, min(100000000, (float) $value)), 2);
+        }
+        if ($key === 'format') {
+            return in_array($value, ['text', 'bullets'], true) ? $value : 'text';
         }
         if ($key === 'style') {
             return in_array($value, self::BUTTON_STYLES, true) ? $value : 'primary';

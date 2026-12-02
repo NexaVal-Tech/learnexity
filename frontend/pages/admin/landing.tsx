@@ -143,6 +143,17 @@ function Field({ k, value, def, onChange, team }: { k: string; value: Json; def:
       </div>
     );
   }
+  if (k === 'format') {
+    return (
+      <div><label className={LABEL}>Show the text as</label>
+        <select className={INPUT} value={value || 'text'} onChange={(e) => onChange(e.target.value)}>
+          <option value="text">Paragraph (as typed)</option>
+          <option value="bullets">Bullet points</option>
+        </select>
+        <p className="text-[11px] text-gray-500 mt-1">Bullet points: put each point on its own line in the text below (or separate them with “;”).</p>
+      </div>
+    );
+  }
   if (k === 'style') {
     return (
       <div><label className={LABEL}>{label}</label>

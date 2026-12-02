@@ -160,6 +160,10 @@
     @media (max-width: 899px) { .intro .grid { grid-template-columns: 1fr; gap: 40px; } }
 
     /* What you will gain */
+    .card ul.bullets { margin-top: 8px; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+    .card ul.bullets li { position: relative; padding-left: 18px; font-size: 20px; line-height: 28px; color: var(--text-secondary); }
+    .card ul.bullets li::before { top: 11px; }
+    .card ul.bullets li::before { content: ''; position: absolute; left: 2px; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
     .gain .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
     .gain .media { grid-row: span var(--rows, 2); min-height: 100%; }
     @media (min-width: 640px) { .gain .card.wide { grid-column: span 2; } }
@@ -340,11 +344,11 @@
         'Learnexity is a US-based EdTech institution preparing young professionals for the AI-driven economy through relevant technology education, practical experience, and career development.'
       ], image: 'assets/intro.jpg' },
       gain: { show: true, eyebrow: 'What you will gain', heading: 'Everything you need to compete for global roles', image: 'assets/gain.jpg', items: [
-        { title: 'In-Demand Technical Skills', text: 'Develop practical, market-relevant skills aligned with the evolving technology landscape.' },
-        { title: 'USA Job Market Readiness', text: 'Understand employer expectations, professional standards, and how to position your skills for US-based opportunities.' },
-        { title: 'Remote Career and Freelance Preparation', text: 'Learn how to identify opportunities, strengthen your professional profile, and position yourself for remote roles, freelance projects, and global clients.' },
-        { title: 'USA Workplace Culture and Professional Etiquette', text: 'Understand US workplace culture, communication, professional etiquette, and expectations.' },
-        { title: 'Microsoft/AWS Certification Guidance', text: 'Get guidance toward relevant Microsoft and AWS certifications for eligible programs.' }
+        { title: 'In-Demand Technical Skills', format: 'text', text: 'Develop practical, market-relevant skills aligned with the evolving technology landscape.' },
+        { title: 'USA Job Market Readiness', format: 'text', text: 'Understand employer expectations, professional standards, and how to position your skills for US-based opportunities.' },
+        { title: 'Remote Career and Freelance Preparation', format: 'text', text: 'Learn how to identify opportunities, strengthen your professional profile, and position yourself for remote roles, freelance projects, and global clients.' },
+        { title: 'USA Workplace Culture and Professional Etiquette', format: 'text', text: 'Understand US workplace culture, communication, professional etiquette, and expectations.' },
+        { title: 'Microsoft/AWS Certification Guidance', format: 'text', text: 'Get guidance toward relevant Microsoft and AWS certifications for eligible programs.' }
       ] },
       who: { show: true, eyebrow: 'Who should apply?', heading: 'Built for ambitious, globally-minded professionals', text: 'Technology professionals, aspiring tech talent, career changers, and global professionals targeting US-based or international opportunities.', image: 'assets/who.jpg', show_ctas: true },
       how: { show: true, eyebrow: 'How it works', heading: 'Your path from screening to the right program', image: 'assets/mentoring.jpg', steps: [
@@ -470,6 +474,17 @@
       return el('section', { class: 'intro' }, [el('div', { class: 'wrap grid' }, [picture(c.image, 'Team collaborating in a modern office'), copy])]);
     }
 
+    /** Card text as typed, or as bullet points (one per line, or split on ";"). */
+    function bodyText(text, format) {
+      text = String(text || '');
+      if (format !== 'bullets') return el('p', { text: text });
+      var parts = text.split(/\r?\n/);
+      if (parts.filter(function (x) { return x.trim(); }).length < 2) parts = text.split(';');
+      var points = parts.map(function (x) { return x.replace(/^\s*[-–—•*·]\s*/, '').trim(); }).filter(Boolean);
+      if (points.length < 2) return el('p', { text: points[0] || text });
+      return el('ul', { class: 'bullets' }, points.map(function (pt) { return el('li', { text: pt.charAt(0).toUpperCase() + pt.slice(1) }); }));
+    }
+
     function gain(c) {
       var grid = el('div', { class: 'grid' });
       var items = c.items || [];
@@ -482,7 +497,7 @@
         var wide = items.length > 2 && items.length % 2 === 1 && i === items.length - 1;
         grid.appendChild(el('div', { class: 'card reveal' + (wide ? ' wide' : '') }, [
           el('div', { class: 'num', text: '[ ' + String(i + 1).padStart(2, '0') + ' ]' }),
-          el('h3', { text: it.title }), el('p', { text: it.text })
+          el('h3', { text: it.title }), bodyText(it.text, it.format)
         ]));
       });
       if (items.length < 3 && c.image) grid.appendChild(picture(c.image, ''));

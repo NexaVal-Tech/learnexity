@@ -52,6 +52,8 @@ export interface TestimonialsData {
   heading: string;
   items: Testimonial[];
   ctaLabel?: string;
+  /** Text of the "Read more" button on cards that link to a blog story. */
+  readMoreLabel?: string;
   ctaHref?: string;
 }
 
@@ -70,6 +72,7 @@ export const TESTIMONIALS_DEFAULTS: TestimonialsData = {
     { name: "Amadineze Christain Chinonso", role: "Digital Marketing", type: "image", thumbnail: "/images/testimonial-image-5.jpeg" },
   ],
   ctaLabel: "See students' achievements",
+  readMoreLabel: "Read more",
   ctaHref: "",
 };
 
@@ -106,7 +109,7 @@ function SocialLinks({ socials }: { socials: Social[] }) {
 }
 
 /** Name, course and Now / Before roles. */
-function InfoCard({ t, flat = false }: { t: Testimonial; flat?: boolean }) {
+function InfoCard({ t, flat = false, readMore }: { t: Testimonial; flat?: boolean; readMore?: string }) {
   const hasRoles = t.nowRole || t.beforeRole;
   return (
     <div
@@ -134,11 +137,18 @@ function InfoCard({ t, flat = false }: { t: Testimonial; flat?: boolean }) {
           )}
         </div>
       )}
+
+      {/* Shows the box is clickable — the whole box links to the blog story. */}
+      {readMore && (
+        <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A3AFF] dark:text-[#a59dff] group-hover:gap-2.5 transition-all">
+          {readMore} <ArrowRight size={16} aria-hidden />
+        </span>
+      )}
     </div>
   );
 }
 
-function StoryCard({ t }: { t: Testimonial }) {
+function StoryCard({ t, readMoreLabel = "Read more" }: { t: Testimonial; readMoreLabel?: string }) {
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const socials = (t.socials ?? []).filter((s) => s && s.url);
@@ -265,7 +275,7 @@ function StoryCard({ t }: { t: Testimonial }) {
               aria-label={`Read ${t.name}'s story`}
               className="group flex-1 flex flex-col [&>div]:flex-1 rounded-[inherit] transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A3AFF]"
             >
-              <InfoCard t={t} />
+              <InfoCard t={t} readMore={readMoreLabel || "Read more"} />
             </CmsLink>
           ) : (
             <div className="flex-1 flex flex-col [&>div]:flex-1">
@@ -323,7 +333,7 @@ export default function Testimonials({ data = TESTIMONIALS_DEFAULTS }: { data?: 
           {...dragHandlers}
         >
           {items.map((t, i) => (
-            <StoryCard key={i} t={t} />
+            <StoryCard key={i} t={t} readMoreLabel={data.readMoreLabel} />
           ))}
         </div>
 
@@ -396,7 +406,7 @@ export const block: BlockDefinition<TestimonialsData> = {
           ],
           { itemLabelKey: "platform", addLabel: "Add social link", max: 4, itemDefaults: { platform: "linkedin", url: "" } }
         ),
-        f.url("storyUrl", "Story link on the blog (optional)", "e.g. /blog/lilian-anekwe. Shows “Read story ↗” and makes the name/quote box clickable — opens in the same tab."),
+        f.url("storyUrl", "Story link on the blog (optional)", "e.g. /blog/lilian-anekwe. Shows a “Read more” button and makes the name/quote box clickable — opens in the same tab."),
       ],
       {
         itemLabelKey: "name",
@@ -407,6 +417,7 @@ export const block: BlockDefinition<TestimonialsData> = {
         },
       }
     ),
+    f.text("readMoreLabel", "“Read more” button text", { help: "Shown on each card that has a blog story link. Clicking the card opens the story." }),
     f.text("ctaLabel", "Button text", { help: "e.g. See students' achievements" }),
     f.url("ctaHref", "Button link", "Leave empty to hide the button."),
   ],
