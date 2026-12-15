@@ -112,8 +112,8 @@ class SendPendingPaymentNudgeJob implements ShouldQueue
             // i.e. '/user/payment/{id}'), so every nudge email's CTA button
             // was a dead link. Matches the URL used by InstallmentPaymentReminder
             // and the Stripe checkout success/cancel URLs.
-            $paymentUrl = rtrim((rtrim((string) (config('app.frontend_url') ?: 'https://learnexity.org'), '/')), '/')
-                . '/user/payment/' . $enrollment->id;
+            // Private 14-day pay link — opens checkout without logging in.
+            $paymentUrl = \App\Support\PayLink::url((int) $enrollment->user_id, (string) $enrollment->course_id);
 
             try {
                 Mail::to($user->email)->queue(

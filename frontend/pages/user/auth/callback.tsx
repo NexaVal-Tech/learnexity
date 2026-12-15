@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
+import { consumePostLoginRedirect } from '@/lib/postLoginRedirect';
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -53,6 +54,14 @@ export default function AuthCallback() {
         await setUserFromToken(data.token);
 
         // ── Redirect priority ────────────────────────────────────────────────
+        // 0. Came from an email "Proceed to Payment" link while logged out →
+        // straight back to that payment page (same rule as email/password login).
+        const postLogin = consumePostLoginRedirect();
+        if (postLogin) {
+          router.push(postLogin);
+          return;
+        }
+
         // 1. Scholarship application for a specific course
         const scholarshipSession = sessionStorage.getItem('scholarship_course_redirect');
         const scholarshipId      = scholarshipSession || scholarshipRedirectQ;

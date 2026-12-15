@@ -92,6 +92,17 @@ class StripeController extends Controller
                 'intermediate'     => 'Career Accelerator',
             ];
 
+            // Guest pay links (/pay/{token}) return to the pay page instead of
+            // the logged-in dashboard. Set server-side by GuestPayController only.
+            $front      = rtrim((string) config('app.frontend_url'), '/');
+            $guestToken = $request->attributes->get('guest_pay_token');
+            $successUrl = $guestToken
+                ? $front . '/pay/' . $guestToken . '?status=success&session_id={CHECKOUT_SESSION_ID}'
+                : $front . '/user/payment/success?session_id={CHECKOUT_SESSION_ID}';
+            $cancelUrl  = $guestToken
+                ? $front . '/pay/' . $guestToken
+                : $front . '/user/payment/' . $enrollment->id;
+
             $session = Session::create([
                 'payment_method_types' => ['card'],
                 'line_items' => [[
@@ -107,8 +118,8 @@ class StripeController extends Controller
                     'quantity' => 1,
                 ]],
                 'mode'          => 'payment',
-               'success_url' => config('app.frontend_url') . '/user/payment/success?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url'    => config('app.frontend_url') . '/user/payment/' . $enrollment->id,
+                'success_url'   => $successUrl,
+                'cancel_url'    => $cancelUrl,
                 'customer_email' => auth()->user()->email,
                 'metadata'      => [
                     'enrollment_id' => $enrollment->id,

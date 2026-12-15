@@ -150,8 +150,8 @@
 
     <div class="footer">
       &copy; {{ date('Y') }} Learnexity &nbsp;·&nbsp;
-      <a href="{{ env('FRONTEND_URL') }}">learnexity.org</a> &nbsp;·&nbsp;
-      <a href="{{ env('FRONTEND_URL') }}/user/settings">Unsubscribe</a>
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}">learnexity.org</a> &nbsp;·&nbsp;
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/user/settings">Unsubscribe</a>
     </div>
 
   </div>

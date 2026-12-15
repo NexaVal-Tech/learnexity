@@ -35,7 +35,16 @@ export default function FieldEditor({ fields, value, onChange }: { fields: Field
   return (
     <div className="space-y-4">
       {fields.map((field) =>
-        isFieldVisible(field, v) ? (
+        field.type === "group" && field.key.startsWith("_") ? (
+          // Flat section: a collapsible heading, fields edit this same object.
+          <details key={field.key} className="border border-gray-200 dark:border-white/10 rounded-lg">
+            <summary className="cursor-pointer select-none px-3 py-2 text-sm font-semibold text-gray-800 dark:text-gray-200">{field.label}</summary>
+            <div className="px-3 pb-3 pt-1">
+              {field.help && <p className="text-[11px] text-gray-500 mb-2">{field.help}</p>}
+              <FieldEditor fields={field.fields} value={v} onChange={onChange} />
+            </div>
+          </details>
+        ) : isFieldVisible(field, v) ? (
           <FieldInput key={field.key} field={field} value={v[field.key]} onChange={(fv) => onChange({ ...v, [field.key]: fv })} />
         ) : null
       )}

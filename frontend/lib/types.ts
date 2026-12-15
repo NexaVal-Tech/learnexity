@@ -193,6 +193,8 @@ export interface Course {
   compare_prices?: ComparePrices | null;
   /** Section order + show/hide on the details page (see components/courses/courseLayout). */
   page_layout?: import('@/components/courses/courseLayout').CourseLayout | null;
+  /** This course's own details-page wording (Admin → Edit → Page text). */
+  page_copy?: Record<string, string> | null;
 }
 
 // ===============================

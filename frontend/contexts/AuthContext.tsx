@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { api, handleApiError } from '@/lib/api';
 import type { User } from '@/lib/types';
 import { useRouter } from 'next/router';
+import { consumePostLoginRedirect } from '@/lib/postLoginRedirect';
 
 interface AuthContextType {
   user: User | null;
@@ -47,13 +48,10 @@ async function persistIntendedCourse(courseId: string): Promise<void> {
 async function resolvePostLoginRedirect(router: ReturnType<typeof useRouter>) {
   // Came from an email "Proceed to Payment" link while logged out → go
   // back to that payment page. Only payment URLs are accepted.
-  const postLogin = sessionStorage.getItem('post_login_redirect');
+  const postLogin = consumePostLoginRedirect();
   if (postLogin) {
-    sessionStorage.removeItem('post_login_redirect');
-    if (/^\/user\/payment\/[A-Za-z0-9_-]+(\?[A-Za-z0-9_=&%-]*)?$/.test(postLogin)) {
-      router.push(postLogin);
-      return;
-    }
+    router.push(postLogin);
+    return;
   }
 
   const scholarshipRedirect = sessionStorage.getItem('scholarship_course_redirect');

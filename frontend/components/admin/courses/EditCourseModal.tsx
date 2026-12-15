@@ -23,6 +23,8 @@ import {
 } from './CourseExtrasFields';
 import MoneyInput from '@/components/ui/MoneyInput';
 import PageLayoutFields from './PageLayoutFields';
+import PageCopyFields, { type PageCopy } from './PageCopyFields';
+import { pathwayForCourse } from '@/components/catalog/pathways';
 import { DEFAULT_LAYOUT, normalizeLayout, type CourseLayout } from '@/components/courses/courseLayout';
 import { toast } from 'react-hot-toast';
 
@@ -47,7 +49,8 @@ type TabId =
   | 'salary'
   | 'instructors'
   | 'compare_prices'
-  | 'layout';
+  | 'layout'
+  | 'page_copy';
 
 interface Tool {
   id?: number;
@@ -78,6 +81,7 @@ const TABS: { id: TabId; label: string; icon: React.ElementType; disabled?: bool
   { id: 'instructors', label: 'Instructors',    icon: Crown      },
   { id: 'compare_prices', label: 'Slashed prices', icon: DollarSign },
   { id: 'layout',      label: 'Page layout',    icon: LayoutList },
+  { id: 'page_copy',   label: 'Page text',      icon: LayoutList },
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -253,6 +257,7 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
   const [comparePrices, setComparePrices] = useState<ComparePricesDraft>(emptyComparePrices());
   const [layout, setLayout] = useState<CourseLayout>(DEFAULT_LAYOUT);
   const [applyingAll, setApplyingAll] = useState(false);
+  const [pageCopy, setPageCopy] = useState<PageCopy>({});
 
   // ── Load existing data when modal opens ───────────────────────
 
@@ -315,6 +320,7 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
       setInstructors(instructorsFromCourse((d as any).instructors));
       setComparePrices(comparePricesFromCourse((d as any).compare_prices));
       setLayout(normalizeLayout((d as any).page_layout));
+      setPageCopy(Object.fromEntries(Object.entries((d as any).page_copy ?? {}).filter(([, v]) => typeof v === 'string')) as PageCopy);
       if (d.salary)               setSalary({ entry_level: d.salary.entry_level || '', mid_level: d.salary.mid_level || '', senior_level: d.salary.senior_level || '' });
     } catch {
       // Details may not exist yet — that's fine
@@ -394,6 +400,7 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
         case 'instructors':  await api.admin.courses.syncInstructors(course.course_id, instructorsToFormData(instructors)); break;
         case 'compare_prices': await api.admin.courses.updateComparePrices(course.course_id, comparePricesToPayload(comparePrices)); break;
         case 'layout':       await api.admin.courses.updateLayout(course.course_id, layout); break;
+        case 'page_copy':    await api.admin.courses.updatePageCopy(course.course_id, pageCopy); break;
       }
       toast.success('Changes saved successfully');
       onSuccess();
@@ -909,6 +916,14 @@ const EditCourseModal: React.FC<EditCourseModalProps> = ({
                       </button>
                     </div>
                     <PageLayoutFields value={layout} onChange={setLayout} />
+                  </div>
+                )}
+
+                {/* ── PAGE TEXT ── */}
+                {activeTab === 'page_copy' && (
+                  <div className="space-y-4">
+                    <h3 className="text-base font-semibold text-gray-900 dark:text-white">Page text</h3>
+                    <PageCopyFields value={pageCopy} onChange={setPageCopy} pathway={pathwayForCourse(course as any)} />
                   </div>
                 )}
 

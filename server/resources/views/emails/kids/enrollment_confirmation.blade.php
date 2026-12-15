@@ -41,44 +41,24 @@
 
         <div class="card">
         <h3>Enrolment Details</h3>
-        <div class="row"><span class="label">Course</span>        <span class="value">{{ $enrollment->course->name }}</span></div>
-        <div class="row"><span class="label">Track</span>         <span class="value">{{ ucwords(str_replace('_', ' ', $enrollment->chosen_track)) }}</span></div>
-        <div class="row"><span class="label">Session Type</span>  <span class="value">{{ $enrollment->session_type === 'one_on_one' ? 'One-on-One Coaching' : 'Live Classes' }}</span></div>
-        <div class="row"><span class="label">Student</span>       <span class="value">{{ $enrollment->student_name }}, age {{ $enrollment->student_age }}</span></div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Course:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->course->name }}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Track:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ ucwords(str_replace('_', ' ', $enrollment->chosen_track)) }}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Session Type:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->session_type === 'one_on_one' ? 'One-on-One Coaching' : 'Live Classes' }}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Student:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->student_name }}, age {{ $enrollment->student_age }}</td></tr></table>
         </div>
 
         <div class="card">
         <h3>Payment Summary</h3>
-        <div class="row">
-            <span class="label">Amount Paid Now</span>
-            <span class="value">{{ $enrollment->currency }} {{ number_format($amountPaid, 2) }}</span>
-        </div>
-        <div class="row">
-            <span class="label">Total Paid So Far</span>
-            <span class="value">{{ $enrollment->currency }} {{ number_format($enrollment->amount_paid, 2) }}</span>
-        </div>
-        <div class="row">
-            <span class="label">Total Course Fee</span>
-            <span class="value">{{ $enrollment->currency }} {{ number_format($enrollment->total_price, 2) }}</span>
-        </div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Amount Paid Now:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->currency }} {{ number_format($amountPaid, 2) }}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Total Paid So Far:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->currency }} {{ number_format($enrollment->amount_paid, 2) }}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Total Course Fee:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->currency }} {{ number_format($enrollment->total_price, 2) }}</td></tr></table>
         @if (!$isFullyPaid)
-        <div class="row">
-            <span class="label">Remaining Balance</span>
-            <span class="value" style="color:#ea580c;">{{ $enrollment->currency }} {{ number_format($enrollment->total_price - $enrollment->amount_paid, 2) }}</span>
-        </div>
-        <div class="row">
-            <span class="label">Next Payment Due</span>
-            <span class="value">{{ $enrollment->next_payment_due?->format('d M Y') ?? '—' }}</span>
-        </div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Remaining Balance:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;color:#ea580c;">{{ $enrollment->currency }} {{ number_format($enrollment->total_price - $enrollment->amount_paid, 2) }}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Next Payment Due:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->next_payment_due?->format('d M Y') ?? '—' }}</td></tr></table>
         @endif
-        <div class="row">
-            <span class="label">Status</span>
-            <span class="value">
-            <span class="pill {{ $isFullyPaid ? 'pill-green' : 'pill-orange' }}">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Status:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;"><span class="pill {{ $isFullyPaid ? 'pill-green' : 'pill-orange' }}">
                 {{ $isFullyPaid ? 'Fully Paid' : 'Partial — ' . $enrollment->installments_remaining() . ' payment(s) remaining' }}
-            </span>
-            </span>
-        </div>
+            </span></td></tr></table>
         </div>
 
         @if (!$isFullyPaid)

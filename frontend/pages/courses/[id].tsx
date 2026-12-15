@@ -19,16 +19,16 @@ import {
   Flame, Gauge, Headset, Monitor, Quote, Star, Briefcase, Factory, PlayCircle,
 } from "lucide-react";
 import {
-  API_URL, BRAND, PATHWAYS, imageUrl, pathwayForCourse, type PathwayKey, type Track,
+  API_URL, BRAND, imageUrl, pathwayForCourse, type PathwayKey, type Track,
 } from "@/components/catalog/pathways";
 import { CatalogTheme } from "@/components/catalog/CatalogTheme";
 import { CmsImage, SOCIAL_ICONS } from "@/components/cms/ui";
 import { formatMoney } from "@/lib/format";
 import { useCmsGlobals } from "@/contexts/CmsGlobalsContext";
 import { fillCopy } from "@/lib/cms/globalDefaults";
+import { lines, useCourseDetailCopy, usePathways } from "@/lib/cms/coursePage";
 
 const HERO_BG = "#140c3d";
-const TALK_TO_EXPERT = "/consultation";
 
 // Brand purple only (one style for every pathway tag).
 const BRAND_TAG = { bg: "rgba(74,58,255,0.3)", border: "#7c70ff", color: "#e0dcff" };
@@ -39,20 +39,18 @@ const PATHWAY_TAG: Record<PathwayKey, { bg: string; border: string; color: strin
   free: BRAND_TAG,
 };
 
-const NEXT_STEPS = ["Employment", "Freelance Projects", "Consulting", "Internships", "Entrepreneurship", "Further Specialization"];
-const INCLUDES = [
-  "Structured instruction",
-  "Practical projects & Assessments",
-  "Mentorship/support",
-  "Portfolio development",
-  "2 months global certifications support",
-];
-const CAREER_LEVELS = [
-  { key: "entry", label: "Entry Level" },
-  { key: "mid", label: "Mid Level" },
-  { key: "advanced", label: "Advanced Level" },
-  { key: "specialized", label: "Specialized Roles" },
+// Fixed texts (headings, buttons, "Program Includes", "What Comes Next", …)
+// come from Website CMS → Course pages, with per-course overrides from
+// Admin → Courses → Edit → Page text. See lib/cms/coursePage.ts.
+const CAREER_LEVEL_KEYS = [
+  { key: "entry", copy: "levelEntry" },
+  { key: "mid", copy: "levelMid" },
+  { key: "advanced", copy: "levelAdvanced" },
+  { key: "specialized", copy: "levelSpecialized" },
 ] as const;
+
+/** Same-site path or https link only. */
+const safeLink = (href: string, fallback: string) => (/^(\/(?!\/)|https:\/\/)/.test(href) ? href : fallback);
 
 function offersTrack(course: Course, track: Track): boolean {
   switch (track) {
@@ -152,7 +150,11 @@ export default function CoursePage() {
   };
 
   const pathway: PathwayKey = course ? pathwayForCourse(course, router.query.pathway) : "flex";
-  const p = PATHWAYS[pathway];
+  const pathwaysCms = usePathways();
+  const p = pathwaysCms[pathway];
+  // CMS text for this page: shared copy + this pathway + the course's own overrides.
+  const { d, pw } = useCourseDetailCopy(course?.page_copy, pathway);
+  const TALK_TO_EXPERT = safeLink(d.talkToExpertHref, "/consultation");
 
   /** Track to enrol into: the pathway's track if this course offers it. */
   const enrollTrack = (): Track => {
@@ -361,11 +363,11 @@ export default function CoursePage() {
   const salary = course.salary;
 
   const structure: { icon: typeof Clock; label: string; value: string | null | undefined }[] = [
-    { icon: Clock, label: "Duration", value: course.duration },
-    { icon: Gauge, label: "Level", value: course.level },
-    { icon: Monitor, label: "Format", value: p.structure.format },
-    { icon: CalendarDays, label: "Schedule", value: p.structure.schedule },
-    { icon: Headset, label: "Support", value: p.structure.support },
+    { icon: Clock, label: d.structureDuration, value: course.duration },
+    { icon: Gauge, label: d.structureLevel, value: course.level },
+    { icon: Monitor, label: d.structureFormat, value: pw.format },
+    { icon: CalendarDays, label: d.structureSchedule, value: pw.schedule },
+    { icon: Headset, label: d.structureSupport, value: pw.support },
   ];
 
   // Main call to action (also used in the sidebar): continue / pay / apply.
@@ -376,20 +378,20 @@ export default function CoursePage() {
           onClick={() => router.push({ pathname: "/user/resource", query: { courseId: course.course_id } })}
           className={`lx-btn inline-flex items-center justify-center gap-2 ${extra}`}
         >
-          <PlayCircle size={18} /> Continue Learning
+          <PlayCircle size={18} /> {d.continueButton}
         </button>
       );
     }
     if (enrollmentStatus?.isEnrolled) {
       return (
         <button onClick={() => router.push(`/user/payment/${enrollmentStatus.enrollment?.id}`)} className={`lx-btn ${extra}`}>
-          Complete Payment
+          {d.completePaymentButton}
         </button>
       );
     }
     return (
       <button onClick={handleEnrollClick} disabled={checkingEnrollment || enrolling} className={`lx-btn ${extra}`}>
-        {enrolling ? "Enrolling…" : isFree ? "Enroll for Free" : "Apply Now"}
+        {enrolling ? d.enrollingLabel : isFree ? d.freeButton : d.applyButton}
       </button>
     );
   };
@@ -407,22 +409,22 @@ export default function CoursePage() {
                 <div className="text-white lx-r shadow-md p-6 border border-white/10" style={{ background: `linear-gradient(135deg, #0b0b14 0%, ${HERO_BG} 100%)` }}>
                   <div className="flex items-center mb-3">
                     <BadgeCheck size={24} className="text-[#a59dff] mr-3" />
-                    <h4 className="text-2xl font-semibold">Learnexity Validation</h4>
+                    <h4 className="text-2xl font-semibold">{d.validationTitle}</h4>
                   </div>
                   <p className="text-sm text-slate-200 mb-2">
-                    Qualified individuals will get <strong>Learnexity Verified</strong>
+                    {d.validationLead} <strong>{d.validationBadge}</strong>
                   </p>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    Which allows you to join our verified talent pool for potential employment opportunities, projects, and employer partnerships.
+                    {d.validationText}
                   </p>
                 </div>
   );
 
   const includesList = (
                   <>
-                    <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">Program Includes</h3>
+                    <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">{d.includesTitle}</h3>
                     <ul className="space-y-2.5">
-                      {INCLUDES.map((i) => (
+                      {lines(d.includes).map((i) => (
                         <li key={i} className="flex items-start text-sm text-[var(--text-secondary)]">
                           <Check size={16} className="mr-2 mt-0.5 flex-shrink-0" style={{ color: BRAND }} /> {i}
                         </li>
@@ -433,7 +435,7 @@ export default function CoursePage() {
 
   const structureList = (
                   <>
-                  <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">Program Structure</h3>
+                  <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">{d.structureTitle}</h3>
                   <ul className="space-y-4">
                     {structure.filter((r) => r.value).map(({ icon: Icon, label, value }) => (
                       <li key={label} className="flex justify-between items-center gap-4 text-sm border-b border-[var(--border-subtle)] pb-2">
@@ -451,12 +453,12 @@ export default function CoursePage() {
                   <>
                   {salary && (salary.entry_level || salary.mid_level || salary.senior_level) && (
                     <div className={`mb-6 p-4 ${inset}`}>
-                      <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wide mb-2">Avg. Earning Potential</p>
+                      <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wide mb-2">{d.salaryTitle}</p>
                       <div className="space-y-1.5">
                         {[
-                          { label: "Entry level", value: salary.entry_level },
-                          { label: "Mid level", value: salary.mid_level },
-                          { label: "Senior level", value: salary.senior_level },
+                          { label: d.salaryEntry, value: salary.entry_level },
+                          { label: d.salaryMid, value: salary.mid_level },
+                          { label: d.salarySenior, value: salary.senior_level },
                         ].filter((r) => r.value).map((r) => (
                           <div key={r.label} className="flex justify-between items-baseline gap-3">
                             <span className="text-xs text-[var(--text-muted)]">{r.label}</span>
@@ -464,7 +466,7 @@ export default function CoursePage() {
                           </div>
                         ))}
                       </div>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-2">Global remote opportunities</p>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-2">{d.salaryNote}</p>
                     </div>
                   )}
                   </>
@@ -476,13 +478,13 @@ export default function CoursePage() {
       case "who": return (
         <>
               <div className={card}>
-                <h2 className={cardTitle}>Who This Is For</h2>
-                <p className="text-[var(--text-secondary)] text-lg leading-relaxed">{p.who}</p>
+                <h2 className={cardTitle}>{d.whoTitle}</h2>
+                <p className="text-[var(--text-secondary)] text-lg leading-relaxed">{pw.who}</p>
                 <div className={`mt-6 p-4 ${inset}`}>
                   <h4 className="font-semibold text-[var(--text-primary)] mb-2 flex items-center">
-                    <ClipboardCheck size={18} className="mr-2" style={{ color: BRAND }} /> Prerequisites
+                    <ClipboardCheck size={18} className="mr-2" style={{ color: BRAND }} /> {d.prereqTitle}
                   </h4>
-                  <p className="text-[var(--text-secondary)] text-sm">{p.prereqs}</p>
+                  <p className="text-[var(--text-secondary)] text-sm">{pw.prereqs}</p>
                 </div>
               </div>
         </>
@@ -491,7 +493,7 @@ export default function CoursePage() {
         <>
               {learnings.length > 0 && (
                 <div className={card}>
-                  <h2 className={`${cardTitle} mb-6`}>By the end of the program, you should be able to:</h2>
+                  <h2 className={`${cardTitle} mb-6`}>{d.learnTitle}</h2>
                   <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {learnings.map((l) => (
                       <li key={l.id} className="flex items-start">
@@ -508,8 +510,8 @@ export default function CoursePage() {
         <>
               {tools.length > 0 && (
                 <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Key Tools &amp; Technologies</h2>
-                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">The stack you'll work with.</p>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">{d.toolsTitle}</h2>
+                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">{d.toolsSubtitle}</p>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
                     {tools.map((tool) => {
                       const icon = tool.icon_url ? imageUrl(tool.icon_url) : tool.icon ? imageUrl(tool.icon) : null;
@@ -549,21 +551,21 @@ export default function CoursePage() {
         <>
               {(course.project || benefits.length > 0) && (
                 <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">What You'll Build</h2>
-                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">Real-world systems for your portfolio.</p>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">{d.buildTitle}</h2>
+                  <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">{d.buildSubtitle}</p>
                   <div className="space-y-6">
                     {course.project && (
                       <div className="p-6 lx-r-sm relative overflow-hidden border" style={{ background: `${BRAND}0d`, borderColor: `${BRAND}33` }}>
                         <div className="absolute top-0 right-0 text-white text-xs font-bold px-3 py-1 rounded-bl-lg" style={{ background: BRAND }}>
-                          CAPSTONE
+                          {d.capstoneBadge}
                         </div>
-                        <h3 className="font-semibold text-lg text-[var(--text-primary)] mb-1 pr-20">Capstone Project</h3>
+                        <h3 className="font-semibold text-lg text-[var(--text-primary)] mb-1 pr-20">{d.capstoneTitle}</h3>
                         <p className="text-[var(--text-secondary)] text-sm">{course.project}</p>
                       </div>
                     )}
                     {benefits.length > 0 && (
                       <>
-                        <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)] pt-2">Key Benefits</p>
+                        <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)] pt-2">{d.benefitsLabel}</p>
                         {benefits.map((b, i) => (
                           <div key={b.id} className={`${inset} p-6 relative overflow-hidden`}>
                             <div className="absolute top-0 left-0 w-1 h-full" style={{ background: i % 2 ? "#7c70ff" : BRAND }} />
@@ -585,13 +587,14 @@ export default function CoursePage() {
         <>
               {careerPaths.length > 0 && (
                 <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Job Roles</h2>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">{d.jobRolesTitle}</h2>
                   <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">
-                    The roles this program prepares you for — from your first job to senior positions.
+                    {d.jobRolesSubtitle}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                     <div className="space-y-3">
-                      {CAREER_LEVELS.map(({ key, label }) => {
+                      {CAREER_LEVEL_KEYS.map(({ key, copy }) => {
+                        const label = d[copy];
                         const positions = careerPaths.filter((cp) => cp.level === key).map((cp) => cp.position).join(", ");
                         if (!positions) return null;
                         return (
@@ -608,8 +611,8 @@ export default function CoursePage() {
                       })}
                     </div>
                     <CmsImage
-                      src="/images/career-path.png"
-                      alt="Job roles"
+                      src={safeLink(d.jobRolesImage, "/images/career-path.png")}
+                      alt={d.jobRolesTitle}
                       width={596}
                       height={500}
                       sizes="(min-width: 1024px) 400px, 90vw"
@@ -625,9 +628,9 @@ export default function CoursePage() {
         <>
               {industries.length > 0 && (
                 <div className={card}>
-                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">Industries &amp; Applications</h2>
+                  <h2 className="text-2xl md:text-3xl font-semibold text-[var(--text-primary)] mb-2">{d.industriesTitle}</h2>
                   <p className="text-[var(--text-muted)] mb-6 border-b border-[var(--border-subtle)] pb-4">
-                    Discover how this course translates into real-world impact across industries.
+                    {d.industriesSubtitle}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {industries.map((ind) => (
@@ -650,9 +653,9 @@ export default function CoursePage() {
         <>
               {instructors.length > 0 && (
                 <div className={card}>
-                  <h2 className={cardTitle}>{instructors.length === 1 ? "Your Instructor" : "Your Instructors"}</h2>
+                  <h2 className={cardTitle}>{instructors.length === 1 ? d.instructorTitle : d.instructorsTitle}</h2>
                   <div className={`grid gap-5 ${instructors.length > 1 ? "sm:grid-cols-2" : "max-w-md"}`}>
-                    {instructors.map((ins, i) => <InstructorProfile key={i} ins={ins} inset={inset} />)}
+                    {instructors.map((ins, i) => <InstructorProfile key={i} ins={ins} inset={inset} labels={{ readBio: d.readBio, showLess: d.showLess, teamProfile: d.teamProfile }} />)}
                   </div>
                 </div>
               )}
@@ -661,16 +664,16 @@ export default function CoursePage() {
       case "next": return (
         <>
               <div className={card}>
-                <h2 className={cardTitle}>What Comes Next</h2>
-                <p className="text-[var(--text-secondary)] mb-4">After the program, you can use your capability to pursue:</p>
+                <h2 className={cardTitle}>{d.nextTitle}</h2>
+                <p className="text-[var(--text-secondary)] mb-4">{d.nextIntro}</p>
                 <div className="flex flex-wrap gap-3">
-                  {NEXT_STEPS.map((s) => (
+                  {lines(d.nextSteps).map((s) => (
                     <span key={s} className="bg-[var(--surface-alt)] text-[var(--text-secondary)] px-4 py-2 lx-r-sm text-sm font-medium border border-[var(--border-subtle)]">{s}</span>
                   ))}
                 </div>
                 <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <p className="text-[var(--text-primary)] font-semibold text-lg">
-                    {hasPaidAccess ? "Pick up where you left off." : "Ready to start your journey?"}
+                    {hasPaidAccess ? d.nextContinue : d.nextReady}
                   </p>
                   {renderPrimaryCta("px-8 py-3.5 text-base sm:w-auto")}
                 </div>
@@ -682,14 +685,10 @@ export default function CoursePage() {
               <div className="text-white lx-r shadow-xl p-6 md:p-8 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #2e1065 0%, #3b1a8a 100%)" }}>
                 <Quote size={64} className="absolute top-4 left-4 opacity-20" style={{ color: "#a78bfa" }} />
                 <div className="relative z-10">
-                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">Our Commitment</h2>
-                  <p className="text-violet-200 font-medium mb-4 text-lg">We don’t believe learning should end with a certificate.</p>
-                  <p className="text-slate-300 mb-4 leading-relaxed">
-                    We are committed to developing practical skills through relevant learning, real-world application, performance validation, and structured support.
-                  </p>
-                  <p className="text-slate-300 leading-relaxed">
-                    Our goal is to help people become more capable, more adaptable, and better prepared to create value as technology and the economy evolve.
-                  </p>
+                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">{d.commitmentTitle}</h2>
+                  <p className="text-violet-200 font-medium mb-4 text-lg">{d.commitmentLead}</p>
+                  <p className="text-slate-300 mb-4 leading-relaxed">{d.commitmentText1}</p>
+                  {d.commitmentText2 && <p className="text-slate-300 leading-relaxed">{d.commitmentText2}</p>}
                 </div>
               </div>
         </>
@@ -730,7 +729,7 @@ export default function CoursePage() {
               href={p.href}
               className="text-indigo-300 hover:text-white mb-8 inline-flex items-center text-sm font-medium transition"
             >
-              <ArrowLeft size={16} className="mr-2" /> Back to Programs
+              <ArrowLeft size={16} className="mr-2" /> {d.backLink}
             </Link>
 
             <div className={`grid grid-cols-1 ${heroImg ? "md:grid-cols-[1fr_auto]" : ""} gap-10 items-center`}>
@@ -740,19 +739,19 @@ export default function CoursePage() {
                     className="px-3 py-1 text-xs font-bold rounded-full uppercase border"
                     style={{ background: tag.bg, borderColor: tag.border, color: tag.color }}
                   >
-                    {p.tag}
+                    {pw.tag}
                   </span>
                   {isFree && pathway !== "free" && (
                     <span className="px-3 py-1 text-xs font-bold rounded-full uppercase border" style={{ background: PATHWAY_TAG.free.bg, borderColor: PATHWAY_TAG.free.border, color: PATHWAY_TAG.free.color }}>
-                      Free
+                      {d.freeBadge}
                     </span>
                   )}
                   <span className="px-3 py-1 bg-[#4A3AFF]/30 border border-[#7c70ff] text-[#d9d5ff] text-xs font-bold rounded-full uppercase inline-flex items-center">
-                    <Flame size={12} className="mr-1" /> In-Demand
+                    <Flame size={12} className="mr-1" /> {d.inDemandBadge}
                   </span>
                   {hasPaidAccess && (
                     <span className="px-3 py-1 bg-white/15 border border-white/40 text-white text-xs font-bold rounded-full uppercase inline-flex items-center">
-                      <Check size={12} className="mr-1" /> You're enrolled
+                      <Check size={12} className="mr-1" /> {d.enrolledBadge}
                     </span>
                   )}
                 </div>
@@ -764,7 +763,7 @@ export default function CoursePage() {
                   {renderPrimaryCta("px-8 py-3.5 text-base sm:w-auto")}
                   {!hasPaidAccess && (
                     <a href={TALK_TO_EXPERT} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-white/50 text-white font-semibold hover:bg-white/10 transition">
-                      Talk to Expert
+                      {d.talkToExpertHero}
                     </a>
                   )}
                 </div>
@@ -814,10 +813,10 @@ export default function CoursePage() {
                   {sideInCard.map((k, i) => <React.Fragment key={k}>{renderSide(k, i === sideInCard.length - 1)}</React.Fragment>)}
                   {!hasPaidAccess && (
                     <div className="mb-6">
-                      <p className="text-sm text-[var(--text-muted)] mb-1">Program Investment</p>
+                      <p className="text-sm text-[var(--text-muted)] mb-1">{d.investmentLabel}</p>
                       {isFree ? (
                         <p className="text-3xl font-bold text-[#4A3AFF] dark:text-[#a59dff]">
-                          Free
+                          {d.freePrice}
                           {listPrice > 0 && (
                             <span className="ml-2 text-base font-medium text-[var(--text-muted)] line-through">
                               {formatMoney(listPrice, currency)}
@@ -834,10 +833,10 @@ export default function CoursePage() {
                           )}
                         </p>
                       ) : (
-                        <p className="text-lg font-bold text-[var(--text-primary)]">See pricing at checkout</p>
+                        <p className="text-lg font-bold text-[var(--text-primary)]">{d.checkoutPricing}</p>
                       )}
                       <p className="text-xs font-medium mt-1" style={{ color: BRAND }}>
-                        {isFree ? "No payment required" : "Flexible payment options available"}
+                        {isFree ? d.freeNote : d.paymentNote}
                       </p>
                     </div>
                   )}
@@ -853,14 +852,14 @@ export default function CoursePage() {
                       onClick={() => router.push({ pathname: "/user/resource", query: { courseId: course.course_id } })}
                       className="lx-btn w-full py-4 text-lg inline-flex items-center justify-center gap-2"
                     >
-                      <PlayCircle size={20} /> Continue Learning
+                      <PlayCircle size={20} /> {d.continueButton}
                     </button>
                   ) : enrollmentStatus?.isEnrolled ? (
                     <button
                       onClick={() => router.push(`/user/payment/${enrollmentStatus.enrollment?.id}`)}
                       className="lx-btn w-full py-4 text-lg"
                     >
-                      Complete Payment
+                      {d.completePaymentButton}
                     </button>
                   ) : (
                     <button
@@ -871,12 +870,12 @@ export default function CoursePage() {
                       {enrolling ? (
                         <span className="inline-flex items-center gap-2">
                           <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          Enrolling…
+                          {d.enrollingLabel}
                         </span>
                       ) : isFree ? (
-                        "Enroll for Free"
+                        d.freeButton
                       ) : (
-                        "Apply Now"
+                        d.applyButton
                       )}
                     </button>
                   )}
@@ -886,7 +885,7 @@ export default function CoursePage() {
                       href={TALK_TO_EXPERT}
                       className="lx-btn-outline mt-3 w-full py-3 text-sm"
                     >
-                      Talk to an expert
+                      {d.talkToExpertSide}
                     </a>
                   )}
 
@@ -906,7 +905,7 @@ export default function CoursePage() {
             onClick={() => setScholarshipChoice(false)}
           >
             <div className="lx-card w-full max-w-md p-6 sm:p-8 bg-[var(--surface)]" onClick={(e) => e.stopPropagation()}>
-              <p className="lx-label mb-2">Scholarship available</p>
+              <p className="lx-label mb-2">{d.scholarshipLabel}</p>
               <h3 className="text-2xl font-semibold text-[var(--text-primary)] mb-3">{scholarshipCopy.welcomeTitle}</h3>
               <p className="text-[var(--text-secondary)] mb-6 leading-relaxed">
                 {fillCopy(scholarshipCopy.welcomeText, { course: course.title })}
@@ -915,10 +914,10 @@ export default function CoursePage() {
                 {scholarshipCopy.applyButton}
               </button>
               <button onClick={doEnroll} disabled={enrolling} className="lx-btn-outline w-full py-3 mt-3 text-sm">
-                {enrolling ? "Preparing payment…" : scholarshipCopy.skipButton}
+                {enrolling ? d.preparingPayment : scholarshipCopy.skipButton}
               </button>
               <button onClick={() => setScholarshipChoice(false)} className="w-full mt-3 text-sm text-[var(--text-muted)] hover:underline">
-                Cancel
+                {d.cancelLabel}
               </button>
             </div>
           </div>
@@ -935,7 +934,13 @@ export default function CoursePage() {
 const PILL_BTN =
   "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--text-primary)] text-[var(--text-primary)] font-semibold text-sm hover:border-[#4A3AFF] hover:text-[#4A3AFF] hover:gap-3 transition-all";
 
-function InstructorProfile({ ins, inset }: { ins: NonNullable<Course["course_instructors"]>[number]; inset: string }) {
+function InstructorProfile({
+  ins, inset, labels,
+}: {
+  ins: NonNullable<Course["course_instructors"]>[number];
+  inset: string;
+  labels: { readBio: string; showLess: string; teamProfile: string };
+}) {
   const [open, setOpen] = useState(false);
   const photo = ins.photo ? imageUrl(ins.photo, "") : "";
   const links = [
@@ -1012,12 +1017,12 @@ function InstructorProfile({ ins, inset }: { ins: NonNullable<Course["course_ins
           <div className="mt-5 flex flex-wrap gap-3">
             {long && (
               <button type="button" onClick={() => setOpen((v) => !v)} className={PILL_BTN}>
-                {open ? "Show less" : "Read full bio"} <ArrowRight size={16} className={open ? "-rotate-90" : ""} />
+                {open ? labels.showLess : labels.readBio} <ArrowRight size={16} className={open ? "-rotate-90" : ""} />
               </button>
             )}
             {teamHref && (
               <Link href={teamHref} className={PILL_BTN}>
-                View profile on Meet Our Team <ArrowRight size={16} />
+                {labels.teamProfile} <ArrowRight size={16} />
               </Link>
             )}
           </div>

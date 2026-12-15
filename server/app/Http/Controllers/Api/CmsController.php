@@ -37,6 +37,25 @@ class CmsController extends Controller
             $out[$key] = $rows[$key]->data ?? null;
         }
 
+        // Published page-builder pages the admin placed in the navbar
+        // (Page settings → "Show in navbar"). The Navbar merges these in.
+        $out['nav_pages'] = CmsPage::whereNotIn('slug', array_keys(CmsPage::SYSTEM_PAGES))
+            ->get()
+            ->filter(fn ($p) => ! $p->is_system && $p->is_published)
+            ->map(function ($p) {
+                $nav = $p->navSettings();
+                return $nav['placement'] === 'none' ? null : [
+                    'label'     => $nav['label'] !== '' ? $nav['label'] : $p->title,
+                    'href'      => CmsPage::pathFor($p->slug, false),
+                    'placement' => $nav['placement'],
+                    'group'     => $nav['group'],
+                    'order'     => $nav['order'],
+                ];
+            })
+            ->filter()
+            ->sortBy([['order', 'asc'], ['label', 'asc']])
+            ->values();
+
         return response()->json($out);
     }
 

@@ -68,6 +68,14 @@ class AppServiceProvider extends ServiceProvider
                 });
         });
 
+        // Guest pay links (/api/pay/{token}) — no login, so keyed by IP.
+        RateLimiter::for('guest-pay', function (Request $request) {
+            return Limit::perMinute(40)->by('guest-pay|' . $request->ip())
+                ->response(fn () => response()->json([
+                    'message' => 'Too many requests. Please wait a minute and try again.',
+                ], 429));
+        });
+
         // Public CMS reads — mostly hit by the Next.js server itself while
         // (re)building pages, all from one IP, so the guest 'api' limit of
         // 30/min is far too low (saving the navbar revalidates every page).

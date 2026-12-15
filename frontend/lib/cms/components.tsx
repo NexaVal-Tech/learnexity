@@ -74,6 +74,8 @@ export const BLOCK_COMPONENTS: Record<string, BlockComponent> = {
   "team.members": dynamic(() => import("@/components/cms/blocks/team").then((m) => m.TeamMembers as BlockComponent)),
 
   // Kids
+  "consultation.hero": dynamic(() => import("@/components/cms/blocks/consultation").then((m) => m.ConsultationHero as BlockComponent)),
+  "consultation.booking": dynamic(() => import("@/components/cms/blocks/consultation").then((m) => m.ConsultationBooking as BlockComponent)),
   "kids.hero": dynamic(() => import("@/components/cms/blocks/kids").then((m) => m.KidsHero as BlockComponent)),
   "kids.tracks": dynamic(() => import("@/components/cms/blocks/kids").then((m) => m.KidsTracks as BlockComponent)),
   "kids.resume": dynamic(() => import("@/components/cms/blocks/kids").then((m) => m.KidsResume as BlockComponent)),

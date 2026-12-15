@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FileText, GraduationCap, ImageIcon, Loader2, Mail, Menu, PanelBottom, Plus, X } from "lucide-react";
+import { BookOpen, FileText, GraduationCap, ImageIcon, Loader2, Mail, Menu, PanelBottom, Plus, X } from "lucide-react";
 import AdminLayout from "@/components/layouts/AdminLayout";
 import AdminRouteGuard from "@/components/admin/AdminRouteGuard";
 import { cmsAdmin, apiErrorMessage, type CmsPageListItem } from "@/lib/cms/adminClient";
@@ -90,6 +90,7 @@ export default function CmsHome() {
               { href: "/admin/cms/navbar", icon: <Menu size={18} />, title: "Navbar", text: "Menu items, dropdowns, logo, buttons" },
               { href: "/admin/cms/footer", icon: <PanelBottom size={18} />, title: "Footer", text: "Links, contact details, social icons" },
               { href: "/admin/cms/media", icon: <ImageIcon size={18} />, title: "Media library", text: "Upload images, logos & videos" },
+              { href: "/admin/cms/course-page", icon: <BookOpen size={18} />, title: "Course pages", text: "Course details page and pathway pages text" },
               { href: "/admin/cms/scholarship", icon: <GraduationCap size={18} />, title: "Scholarship", text: "Award message, course picker, payment page wording" },
               { href: "/admin/cms/emails", icon: <Mail size={18} />, title: "Emails", text: "Subjects and text of every email the site sends" },
             ].map((c) => (

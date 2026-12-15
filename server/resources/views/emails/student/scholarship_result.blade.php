@@ -64,14 +64,8 @@
       <div class="course-card">
         <div class="course-label">Scholarship Summary</div>
         <div class="course-name">{{ $scholarship->course_name }}</div>
-        <div class="detail-row">
-          <span>Status</span>
-          <span class="detail-val">Scholarship awarded</span>
-        </div>
-        <div class="detail-row">
-          <span>Registration fee</span>
-          <span class="detail-val">{{ $feeText ?? 'Shown on your payment page' }}</span>
-        </div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Status:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">Scholarship awarded</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Registration fee:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $feeText ?? 'Shown on your payment page' }}</td></tr></table>
       </div>
 
       <div class="cta-wrap">
@@ -84,13 +78,13 @@
       </p>
 
       <p style="text-align:center; margin:20px 0 0;">
-        <a href="https://chat.whatsapp.com/GNMAOp0663AAlNOkJYbiCR?s=cl&p=i&mlu=3&amv=2" style="display:inline-block; background:#25D366; color:#fff; text-decoration:none; padding:12px 28px; border-radius:8px; font-size:14px; font-weight:700;">💬 Join our WhatsApp Community</a>
+        <a href="https://chat.whatsapp.com/GNMAOp0663AAlNOkJYbiCR?s=cl&p=i&mlu=3&amv=2" style="display:inline-block; background:#25D366; color:#fff; text-decoration:none; padding:12px 28px; border-radius:8px; font-size:14px; font-weight:700;">Join our WhatsApp Community</a>
       </p>
     </div>
 
     <div class="footer">
       &copy; {{ date('Y') }} Learnexity &nbsp;·&nbsp;
-      <a href="{{ env('FRONTEND_URL') }}">learnexity.org</a>
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}">learnexity.org</a>
     </div>
 
   </div>

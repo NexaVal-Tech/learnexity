@@ -121,8 +121,8 @@
             <td style="padding:20px 40px;border-top:1px solid #f3f4f6;text-align:center;">
               <p style="margin:0 0 8px;font-size:13px;color:#374151;">
                 Questions? Email us at
-                <a href="mailto:{{ env('MAIL_FROM_ADDRESS') }}" style="color:#4A3AFF;text-decoration:none;">
-                  {{ env('MAIL_FROM_ADDRESS') }}
+                <a href="mailto:{{ config('mail.from.address') }}" style="color:#4A3AFF;text-decoration:none;">
+                  {{ config('mail.from.address') }}
                 </a>
               </p>
               <p style="margin:0;font-size:12px;color:#9ca3af;">

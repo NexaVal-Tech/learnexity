@@ -60,6 +60,7 @@ class Course extends Model
         'course_instructors',
         'compare_prices',
         'page_layout',
+        'page_copy',
     ];
 
     protected $casts = [
@@ -93,6 +94,7 @@ class Course extends Model
         'course_instructors' => 'array',
         'compare_prices' => 'array',
         'page_layout'    => 'array',
+        'page_copy'      => 'array',
     ];
 
     // Append learning tracks info to JSON responses

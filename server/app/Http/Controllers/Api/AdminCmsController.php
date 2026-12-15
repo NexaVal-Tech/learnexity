@@ -108,6 +108,7 @@ class AdminCmsController extends Controller
             'is_published' => false, // drafts until the admin publishes
             'seo'          => ['title' => $validated['title']],
             'sections'     => $sections,
+            'nav'          => CmsPage::cleanNav(null),
             'updated_by'   => $request->user()->id,
         ]);
 
@@ -133,6 +134,11 @@ class AdminCmsController extends Controller
             'seo.description' => 'nullable|string|max:500',
             'seo.og_image'    => 'nullable|string|max:500',
             'sections'        => 'sometimes|array',
+            'nav'             => 'sometimes|array',
+            'nav.placement'   => 'nullable|in:none,top,group',
+            'nav.group'       => 'nullable|string|max:40',
+            'nav.order'       => 'nullable|integer|min:0|max:99',
+            'nav.label'       => 'nullable|string|max:60',
             // Optimistic concurrency: the editor sends the updated_at it
             // loaded; if someone else saved in between, refuse rather than
             // silently overwrite their work.
@@ -167,6 +173,9 @@ class AdminCmsController extends Controller
             }
             if ($request->has('is_published')) {
                 $data['is_published'] = $request->boolean('is_published');
+            }
+            if ($request->has('nav')) {
+                $data['nav'] = CmsPage::cleanNav($request->input('nav'));
             }
             if ($request->filled('new_slug') && $request->input('new_slug') !== $slug) {
                 if ($error = $this->slugError($request->input('new_slug'))) {
@@ -356,6 +365,7 @@ class AdminCmsController extends Controller
             'is_published' => $page->is_system ? true : ($snap['is_published'] ?? false),
             'seo'          => $snap['seo'] ?? null,
             'sections'     => $snap['sections'] ?? [],
+            'nav'          => $snap['nav'] ?? $page->nav,
             'updated_by'   => $adminId,
         ])->save();
 
@@ -430,6 +440,7 @@ class AdminCmsController extends Controller
             'is_published' => $page->is_published,
             'seo'          => $page->seo,
             'sections'     => $page->sections,
+            'nav'          => $page->nav,
         ];
     }
 
@@ -443,6 +454,7 @@ class AdminCmsController extends Controller
             'path'         => CmsPage::pathFor($page->slug, $page->is_system),
             'seo'          => $page->seo ?? (object) [],
             'sections'     => $page->sections ?? [],
+            'nav'          => $page->navSettings(),
             'updated_at'   => $page->updated_at?->toISOString(),
         ];
     }

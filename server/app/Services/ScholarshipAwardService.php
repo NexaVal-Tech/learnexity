@@ -47,7 +47,9 @@ class ScholarshipAwardService
         $frontend   = rtrim((string) config('app.frontend_url'), '/');
         // Fallback still lands on the payment flow (never the course page):
         // /user/payment/start creates the enrollment and opens checkout.
-        $paymentUrl = $frontend . '/user/payment/start?course=' . urlencode($course->course_id);
+        // Private 14-day pay link — opens checkout without logging in (it
+        // creates the enrollment itself if it doesn't exist yet).
+        $paymentUrl = \App\Support\PayLink::url((int) $user->id, (string) $course->course_id);
         $amountDue  = null;
         $currency   = LocationService::detectCurrency($scholarship->applicant_ip ?: null);
 
@@ -55,7 +57,6 @@ class ScholarshipAwardService
             try {
                 [$enrollment, $amount] = self::prepareEnrollment($user, $course, $currency);
                 if ($enrollment) {
-                    $paymentUrl = $frontend . '/user/payment/' . $enrollment->id;
                     $currency   = $enrollment->currency ?: $currency;
                 }
                 $amountDue = $amount > 0 ? $amount : null;

@@ -118,6 +118,16 @@ export const SYSTEM_PAGE_DEFS: SystemPageDef[] = [
     sections: [{ type: "team.hero" }, { type: "team.members" }],
   },
   {
+    slug: "consultation",
+    title: "Consultation",
+    path: "/consultation",
+    seo: {
+      title: "Book a Free Consultation – Learnexity",
+      description: "Book a free consultation with our team to get personalized guidance on your tech learning journey.",
+    },
+    sections: [{ type: "consultation.hero" }, { type: "consultation.booking" }],
+  },
+  {
     slug: "kids",
     title: "Kids",
     path: "/kids",

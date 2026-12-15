@@ -43,7 +43,7 @@
       <div class="credentials">
         <div class="cred-row">
           <span class="cred-label">Login URL</span>
-          <span class="cred-value">{{ config('app.frontend_url', env('FRONTEND_URL', 'https://learnexity.org')) }}/instructors/auth/login</span>
+          <span class="cred-value">{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/instructors/auth/login</span>
         </div>
         <div class="cred-row">
           <span class="cred-label">Email</span>
@@ -56,7 +56,7 @@
       </div>
 
       <p style="text-align:center; margin: 28px 0;">
-        <a href="{{ env('FRONTEND_URL', 'https://learnexity.org') }}/instructors/auth/login" class="btn">
+        <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/instructors/auth/login" class="btn">
           Log In to Instructor Portal →
         </a>
       </p>
@@ -70,7 +70,7 @@
     </div>
 
     <div class="footer">
-      © {{ date('Y') }} Learnexity · <a href="{{ env('FRONTEND_URL') }}" style="color:#4A3AFF;">learnexity.org</a><br/>
+      © {{ date('Y') }} Learnexity · <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}" style="color:#4A3AFF;">learnexity.org</a><br/>
       This email was sent because an admin created your instructor account.
     </div>
   </div>

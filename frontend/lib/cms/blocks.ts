@@ -41,6 +41,7 @@ import { teamBlocks } from "@/components/cms/blocks/team";
 import { kidsBlocks } from "@/components/cms/blocks/kids";
 import { referBlocks } from "@/components/cms/blocks/refer";
 import { legalBlocks } from "@/components/cms/blocks/legal";
+import { consultationBlocks } from "@/components/cms/blocks/consultation";
 
 const ALL: BlockDefinition[] = [
   // Page builder
@@ -51,7 +52,7 @@ const ALL: BlockDefinition[] = [
   homeTestimonials, homeScholarship, homeFaqs,
   // Other pages
   ...aboutBlocks, ...b2bBlocks, ...communityBlocks, ...contactBlocks, ...teamBlocks,
-  ...kidsBlocks, ...referBlocks, ...legalBlocks,
+  ...kidsBlocks, ...referBlocks, ...legalBlocks, ...consultationBlocks,
 ] as BlockDefinition[];
 
 export const BLOCKS: Record<string, BlockDefinition> = Object.fromEntries(ALL.map((b) => [b.type, b]));

@@ -196,6 +196,36 @@ class AdminCourseExtrasController extends Controller
     }
 
     /**
+     * PUT /api/admin/courses/{courseId}/page-copy   { page_copy: { key: "text", … } }
+     * This course's own wording for the details page; empty = shared CMS text.
+     * Plain text only: tags and control characters are stripped.
+     */
+    public function updatePageCopy(Request $request, string $courseId): JsonResponse
+    {
+        $course = Course::where('course_id', $courseId)->firstOrFail();
+        $request->validate(['page_copy' => 'present|nullable|array|max:150']);
+
+        $clean = [];
+        foreach ((array) $request->input('page_copy', []) as $key => $value) {
+            if (! is_string($key) || ! preg_match('/^[a-zA-Z][a-zA-Z0-9]{0,40}$/', $key)) continue;
+            if (! is_string($value)) continue;
+            $v = str_replace(["\r\n", "\r"], "\n", $value);
+            $v = strip_tags($v);
+            $v = preg_replace('/[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}\x{007F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $v) ?? '';
+            $v = trim(mb_substr($v, 0, 2000));
+            if ($v === '') continue;
+            // Only same-site paths or https links for the one URL field.
+            if ($key === 'talkToExpertHref' && ! preg_match('#^(/(?!/)|https://)#', $v)) continue;
+            if ($key === 'jobRolesImage' && ! preg_match('#^(/(?!/)|https://)#', $v)) continue;
+            $clean[$key] = $v;
+        }
+
+        $course->update(['page_copy' => $clean ?: null]);
+
+        return response()->json(['message' => 'Page text saved', 'page_copy' => (object) $clean]);
+    }
+
+    /**
      * POST /api/admin/courses/layout/apply-all   { page_layout }
      * Use the same layout on every course.
      */

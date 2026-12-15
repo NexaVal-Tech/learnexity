@@ -191,6 +191,21 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/certificates/{uid}/download', [CertificateController::class, 'download']);
 });
 
+// =================== GUEST PAY LINKS (no login — signed 14-day token) =================== //
+// /pay/{token} on the website. The token pins one student + one course;
+// see App\Support\PayLink and GuestPayController.
+Route::middleware('throttle:guest-pay')->prefix('pay/{token}')
+    ->where(['token' => '[A-Za-z0-9_.-]{20,300}'])
+    ->group(function () {
+        Route::get('/',                [\App\Http\Controllers\Api\GuestPayController::class, 'show']);
+        Route::post('/enroll',         [\App\Http\Controllers\Api\GuestPayController::class, 'enroll']);
+        Route::post('/screening',      [\App\Http\Controllers\Api\GuestPayController::class, 'screening']);
+        Route::get('/scholarship',     [\App\Http\Controllers\Api\GuestPayController::class, 'scholarship']);
+        Route::post('/stripe-checkout',[\App\Http\Controllers\Api\GuestPayController::class, 'stripeCheckout']);
+        Route::post('/stripe-verify',  [\App\Http\Controllers\Api\GuestPayController::class, 'stripeVerify']);
+        Route::post('/verify-payment', [\App\Http\Controllers\Api\GuestPayController::class, 'verifyPaystack']);
+    });
+
 // =================== PAYMENT ROUTES (jwt + throttle:payments — 10/min) =================== //
 
 Route::middleware(['jwt.auth', 'throttle:payments'])->group(function () {
@@ -660,6 +675,7 @@ Route::middleware(['admin.auth', 'throttle:api'])->prefix('admin')->group(functi
         Route::post('/{courseId}/instructors',               [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'syncInstructors']);
         Route::put('/{courseId}/compare-prices',             [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'updateComparePrices']);
         Route::put('/{courseId}/layout',                     [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'updateLayout']);
+        Route::put('/{courseId}/page-copy',                  [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'updatePageCopy']);
         Route::post('/layout/apply-all',                     [\App\Http\Controllers\Api\AdminCourseExtrasController::class, 'applyLayoutToAll']);
 
         Route::prefix('{courseId}/details')->group(function () {

@@ -47,7 +47,7 @@ class InstallmentPaymentReminder extends Mailable
                         'dueDate' => $this->enrollment->next_payment_due,
                         'daysUntilDue' => abs($this->daysUntilDue),
                         'isOverdue' => $this->isOverdue,
-                        'paymentUrl' => config('app.frontend_url') . '/user/payment/' . $this->enrollment->id,
+                        'paymentUrl' => $this->emailTemplateButtonUrl(),
                     ]);
     }
 
@@ -74,6 +74,7 @@ class InstallmentPaymentReminder extends Mailable
 
     protected function emailTemplateButtonUrl(): ?string
     {
-        return config('app.frontend_url') . '/user/payment/' . $this->enrollment->id;
+        // Private 14-day pay link — opens checkout without logging in.
+        return \App\Support\PayLink::url((int) $this->enrollment->user_id, (string) $this->enrollment->course_id);
     }
 }

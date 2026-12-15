@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { API_URL, PATHWAYS, PATHWAY_ORDER, type PathwayKey } from '@/components/catalog/pathways';
+import { usePathways } from '@/lib/cms/coursePage';
 
 const BRAND = '#4A3AFF';
 
@@ -34,6 +35,7 @@ export default function ScholarshipCoursePicker({
   /** Shows "Opening…" on this course while the parent navigates. */
   busyCourseId?: string | null;
 }) {
+  const pathwaysCms = usePathways();
   const [pathway, setPathway] = useState<PathwayKey | null>(initialPathway ?? null);
   const [courses, setCourses] = useState<LiteCourse[]>([]);
   const [loading, setLoading] = useState(false);
@@ -94,7 +96,7 @@ export default function ScholarshipCoursePicker({
             onClick={() => setPathway(k)}
           >
             <b>{PATHWAY_LABEL[k]}</b>
-            <span>{PATHWAYS[k].tagline}</span>
+            <span>{pathwaysCms[k].tagline}</span>
           </button>
         ))}
       </div>

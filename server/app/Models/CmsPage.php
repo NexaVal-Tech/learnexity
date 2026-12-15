@@ -13,6 +13,7 @@ class CmsPage extends Model
         'is_published',
         'seo',
         'sections',
+        'nav',
         'updated_by',
     ];
 
@@ -36,6 +37,7 @@ class CmsPage extends Model
         'contact'           => ['Contact Us', '/contact'],
         'our-team'          => ['Meet Our Team', '/our-team'],
         'kids'              => ['Kids', '/kids'],
+        'consultation'      => ['Consultation', '/consultation'],
         'refer-earn'        => ['Refer & Earn', '/refer&earn'],
         'privacy-policy'    => ['Privacy Policy', '/privacy-policy'],
         'terms-of-services' => ['Terms of Service', '/terms-of-services'],
@@ -84,6 +86,48 @@ class CmsPage extends Model
     {
         $decoded = is_string($value) ? json_decode($value, true) : $value;
         return is_array($decoded) ? $decoded : [];
+    }
+
+    /** Navbar group new pages land in unless the admin picks otherwise. */
+    public const DEFAULT_NAV_GROUP = 'Learn More';
+
+    /**
+     * Normalised navbar placement for this page.
+     * Built-in pages are managed in the Navbar editor, so they default to none.
+     *
+     * @return array{placement: string, group: string, order: int, label: string}
+     */
+    public function navSettings(): array
+    {
+        return self::cleanNav($this->nav ?? null, $this->is_system);
+    }
+
+    public static function cleanNav(mixed $nav, bool $isSystem = false): array
+    {
+        $nav = is_array($nav) ? $nav : [];
+        $placement = in_array($nav['placement'] ?? null, ['none', 'top', 'group'], true)
+            ? $nav['placement']
+            : ($isSystem ? 'none' : 'group');
+        $clean = fn ($v, $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string) $v)) ?? ''), 0, $max);
+        $group = $clean($nav['group'] ?? '', 40);
+
+        return [
+            'placement' => $placement,
+            'group'     => $group !== '' ? $group : self::DEFAULT_NAV_GROUP,
+            'order'     => max(0, min(99, (int) ($nav['order'] ?? 50))),
+            'label'     => $clean($nav['label'] ?? '', 60),
+        ];
+    }
+
+    public function getNavAttribute($value): ?array
+    {
+        $decoded = is_string($value) ? json_decode($value, true) : $value;
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    public function setNavAttribute($value): void
+    {
+        $this->attributes['nav'] = $value === null ? null : json_encode($value);
     }
 
     public static function pathFor(string $slug, ?bool $isSystem = null): string

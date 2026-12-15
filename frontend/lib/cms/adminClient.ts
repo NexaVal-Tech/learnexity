@@ -103,6 +103,7 @@ export const cmsAdmin = {
       title?: string;
       is_published?: boolean;
       new_slug?: string;
+      nav?: import("./types").CmsPageNav;
       base_updated_at?: string | null;
     }
   ) => adminApi.put<{ message: string; page: CmsPage; old_path: string | null }>(`/api/admin/cms/pages/${encodeURIComponent(slug)}`, payload),

@@ -35,7 +35,29 @@ export interface CmsPage {
   path: string;
   seo: CmsSeo;
   sections: CmsSection[];
+  /** Page-builder pages only: where the page shows in the navbar. */
+  nav?: CmsPageNav;
   updated_at?: string | null;
+}
+
+export interface CmsPageNav {
+  /** none = not in the menu · top = its own top-level link · group = inside a dropdown */
+  placement: 'none' | 'top' | 'group';
+  /** Dropdown name, e.g. "Learn More" (created if it doesn't exist yet). */
+  group: string;
+  /** Lower numbers show first. */
+  order: number;
+  /** Menu text; empty = the page name. */
+  label: string;
+}
+
+/** A published page-builder page placed in the navbar (from /api/cms/globals). */
+export interface NavPageLink {
+  label: string;
+  href: string;
+  placement: 'top' | 'group';
+  group: string;
+  order: number;
 }
 
 export interface CmsLink {
@@ -136,4 +158,8 @@ export interface CmsGlobals {
   navbar: NavbarData;
   footer: FooterData;
   scholarship: ScholarshipCopy;
+  /** Page-builder pages the admin placed in the navbar. */
+  navPages?: NavPageLink[];
+  /** Course details + pathway pages text (Website CMS → Course pages). */
+  coursePage?: import('./coursePageDefaults').CoursePageCopy;
 }

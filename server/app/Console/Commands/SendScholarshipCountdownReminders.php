@@ -100,20 +100,7 @@ class SendScholarshipCountdownReminders extends Command
      */
     private function buildPaymentUrl(Scholarship $scholarship): string
     {
-        $frontendUrl = rtrim(config('app.frontend_url'), '/');
-
-        $enrollment = CourseEnrollment::where('user_id', $scholarship->user_id)
-            ->where('course_id', $scholarship->course_id)
-            ->where('payment_status', '!=', 'completed')
-            ->latest()
-            ->first();
-
-        if ($enrollment) {
-            return "{$frontendUrl}/user/payment/{$enrollment->id}";
-        }
-
-        // No enrollment yet → the payment-start page creates it and opens
-        // checkout, so the button always lands on the payment page.
-        return "{$frontendUrl}/user/payment/start?course=" . urlencode((string) $scholarship->course_id);
+        // Private 14-day pay link — opens checkout without logging in.
+        return \App\Support\PayLink::url((int) $scholarship->user_id, (string) $scholarship->course_id);
     }
 }

@@ -85,6 +85,11 @@ export const f = {
     extra: Partial<Extract<Field, { type: 'list' }>> = {}
   ): Field => ({ type: 'list', key, label, fields, ...extra }),
   group: (key: string, label: string, fields: Field[], help?: string): Field => ({ type: 'group', key, label, fields, help }),
+  /**
+   * A collapsible heading around fields that stay on the SAME object (no
+   * nesting) — keeps long forms tidy. Keys starting with "_" mean "flat".
+   */
+  section: (label: string, fields: Field[], help?: string): Field => ({ type: 'group', key: `_${label}`, label, fields, help }),
 };
 
 export function isFieldVisible(field: Field, value: Record<string, any> | undefined): boolean {

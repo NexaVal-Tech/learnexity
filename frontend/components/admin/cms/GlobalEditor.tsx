@@ -34,7 +34,8 @@ export default function GlobalEditor({ globalKey }: { globalKey: Key }) {
     setLoading(true);
     try {
       const res = await cmsAdmin.getGlobal(globalKey);
-      setData({ ...clone(editor.defaults), ...(res.data ?? {}) });
+      // Nested content (Course pages) is deep-merged so new fields always show.
+      setData("merge" in editor ? clone(editor.merge(res.data)) : { ...clone(editor.defaults), ...(res.data ?? {}) });
       setIsCustomized(!!res.data);
       setBase(res.updated_at ?? null);
       setDirty(false);

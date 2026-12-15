@@ -67,7 +67,7 @@
       @endif
 
       <p style="text-align:center; margin:28px 0;">
-        <a href="{{ env('FRONTEND_URL','https://learnexity.org') }}/user/resource" class="btn">Continue Learning →</a>
+        <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/user/resource" class="btn">Continue Learning →</a>
       </p>
 
       <p style="text-align:center; margin:0 0 8px;">
@@ -76,7 +76,7 @@
     </div>
 
     <div class="footer">
-      {{ date('Y') }} Learnexity · <a href="{{ env('FRONTEND_URL') }}" style="color:#4A3AFF;">learnexity.org</a>
+      {{ date('Y') }} Learnexity · <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}" style="color:#4A3AFF;">learnexity.org</a>
     </div>
   </div>
 </body>

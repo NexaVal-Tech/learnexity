@@ -1367,6 +1367,11 @@ settings: {
         return await adminApi.put(`/api/admin/courses/${courseId}/layout`, { page_layout });
       },
 
+      /** This course's own details-page wording (empty keys = shared CMS text). */
+      updatePageCopy: async (courseId: string, page_copy: Record<string, string>): Promise<{ message: string; page_copy: Record<string, string> }> => {
+        return await adminApi.put(`/api/admin/courses/${courseId}/page-copy`, { page_copy });
+      },
+
       /** Copy one layout onto every course. */
       applyLayoutToAll: async (page_layout: import('@/components/courses/courseLayout').CourseLayout): Promise<{ message: string; count: number }> => {
         return await adminApi.post('/api/admin/courses/layout/apply-all', { page_layout });

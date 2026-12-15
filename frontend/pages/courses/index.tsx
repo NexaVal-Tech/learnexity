@@ -11,6 +11,7 @@ import PathwaySection, { PathwayStyles, usePathwayCourses } from "@/components/c
 import { CatalogHero, PathwayCards } from "@/components/catalog/CatalogHero";
 import { CatalogTheme } from "@/components/catalog/CatalogTheme";
 import { PATHWAYS } from "@/components/catalog/pathways";
+import { useCoursePageCopy } from "@/lib/cms/coursePage";
 
 
 export default function CoursesOverviewPage() {
@@ -18,6 +19,7 @@ export default function CoursesOverviewPage() {
   const accelerator = usePathwayCourses("accelerator");
   const deeptech = usePathwayCourses("deeptech");
   const free = usePathwayCourses("free");
+  const l = useCoursePageCopy().listings.overview;
 
   // Free courses only appear once there are some.
   const showFree = free.loading || free.error !== null || free.courses.length > 0;
@@ -26,11 +28,8 @@ export default function CoursesOverviewPage() {
   return (
     <>
       <Head>
-        <title>Courses - Our Pathways | Learnexity</title>
-        <meta
-          name="description"
-          content="Foundation, Accelerator, DeepTech and free courses. Different starting points, one direction: greater capability. Choose the pathway that fits your goals."
-        />
+        <title>{l.metaTitle}</title>
+        <meta name="description" content={l.metaDescription} />
         <link rel="canonical" href="https://learnexity.org/courses" />
       </Head>
 
@@ -41,9 +40,9 @@ export default function CoursesOverviewPage() {
 
         <div className="min-h-screen">
           <CatalogHero
-            title="Our Pathways"
-            subtitle="Different starting points. One direction: greater capability. Choose the pathway that fits your current goals."
-            badge="Expert-led programmes, live classes & one-on-one coaching"
+            title={l.heroTitle}
+            subtitle={l.heroSubtitle}
+            badge={l.heroBadge}
           />
 
           <div className="max-w-screen-xl mx-auto px-6 md:px-10 py-16 md:py-20">

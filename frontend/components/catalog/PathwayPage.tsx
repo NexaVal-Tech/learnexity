@@ -11,6 +11,7 @@ import PathwaySection, { PathwayStyles, usePathwayCourses } from "./PathwaySecti
 import { CatalogTheme } from "./CatalogTheme";
 import { CatalogHero, OtherPathways } from "./CatalogHero";
 import type { PathwayKey } from "./pathways";
+import { useCoursePageCopy } from "@/lib/cms/coursePage";
 
 export interface PathwayPageProps {
   pathway: PathwayKey;
@@ -27,6 +28,13 @@ export default function PathwayPage({
   pathway, metaTitle, metaDescription, canonical, heroTitle, heroSubtitle, heroBadge, heroImageAlt,
 }: PathwayPageProps) {
   const { courses, loading, error, reload } = usePathwayCourses(pathway);
+  // Website CMS → Course pages → Listing pages (props are the original defaults).
+  const l = useCoursePageCopy().listings[pathway];
+  metaTitle = l?.metaTitle || metaTitle;
+  metaDescription = l?.metaDescription || metaDescription;
+  heroTitle = l?.heroTitle || heroTitle;
+  heroSubtitle = l?.heroSubtitle || heroSubtitle;
+  heroBadge = l?.heroBadge || heroBadge;
 
   return (
     <>

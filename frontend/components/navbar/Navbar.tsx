@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Course } from "@/lib/api";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import { useCmsGlobals } from "@/contexts/CmsGlobalsContext";
+import { withNavPages } from "@/lib/cms/globalDefaults";
 import { safeHref } from "@/lib/cms/url";
 import type { NavbarData, NavEntryData } from "@/lib/cms/types";
 
@@ -457,7 +458,8 @@ interface NavbarProps {
 export default function Navbar({ topOffsetPx = 0, data, preview = false }: NavbarProps = {}) {
   const globals = useCmsGlobals();
   const nav = data ?? globals.navbar;
-  const NAV = toNavEntries(nav.entries);
+  // CMS pages placed in the menu (Page settings → Show in navbar) are merged in.
+  const NAV = toNavEntries(withNavPages(nav.entries, globals.navPages));
   const browseAllLabel = nav.browseAllLabel || "Browse all";
   const ctaHref = safeHref(nav.cta?.href || "/consultation");
   const showCta = nav.cta?.show !== false && !!nav.cta?.label;

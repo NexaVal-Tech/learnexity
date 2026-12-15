@@ -6,7 +6,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BRAND, PATHWAYS, type PathwayKey } from "./pathways";
+import { BRAND, type PathwayKey } from "./pathways";
+import { useCoursePageCopy, usePathways } from "@/lib/cms/coursePage";
 import { PATHWAY_STYLE } from "./PathwaySection";
 import { RADIUS, RADIUS_SM } from "./CatalogTheme";
 
@@ -65,18 +66,20 @@ export function PathwayCards({
   heading?: boolean;
 }) {
   const keys = ALL.filter((k) => k !== exclude);
+  const pathways = usePathways();
+  const cat = useCoursePageCopy().catalog;
   return (
     <section>
       {heading && (
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <p className="lx-label mb-2">Our Pathways</p>
-          <h2 className="text-3xl md:text-4xl font-semibold text-[var(--text-primary)]">Find Your Next Step</h2>
-          <p className="mt-3 text-lg text-[var(--text-secondary)]">Different starting points. One direction: greater capability.</p>
+          <p className="lx-label mb-2">{cat.cardsLabel}</p>
+          <h2 className="text-3xl md:text-4xl font-semibold text-[var(--text-primary)]">{cat.cardsTitle}</h2>
+          <p className="mt-3 text-lg text-[var(--text-secondary)]">{cat.cardsSubtitle}</p>
         </div>
       )}
       <div className={`grid grid-cols-1 sm:grid-cols-2 ${keys.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-6`}>
         {keys.map((k) => {
-          const p = PATHWAYS[k];
+          const p = pathways[k];
           const { accent } = PATHWAY_STYLE[k];
           const dark = k === "deeptech";
           const count = counts?.[k];
@@ -87,7 +90,7 @@ export function PathwayCards({
               className={`group p-7 flex flex-col h-full ${dark ? "lx-dt-card text-white" : "lx-card lx-hover"}`}
               style={dark ? { borderRadius: RADIUS } : undefined}
             >
-              {dark && <p className="lx-label mb-1" style={{ color: "#c9c3ff" }}>Flagship</p>}
+              {dark && <p className="lx-label mb-1" style={{ color: "#c9c3ff" }}>{cat.flagshipCard}</p>}
               <h3 className={`text-2xl font-semibold mb-2 ${dark ? "text-white" : "text-[var(--text-primary)]"}`}>{p.title}</h3>
               <p className={`mb-6 flex-1 ${dark ? "text-white/70" : "text-[var(--text-secondary)]"}`}>{p.tagline}</p>
               <div className="flex items-center justify-between gap-3">
@@ -95,7 +98,7 @@ export function PathwayCards({
                   className="font-semibold inline-flex items-center gap-1 group-hover:translate-x-1.5 transition-transform"
                   style={{ color: dark ? "#c9c3ff" : accent }}
                 >
-                  Explore Pathway <ArrowRight size={16} />
+                  {cat.explore} <ArrowRight size={16} />
                 </span>
                 {typeof count === "number" && count > 0 && (
                   <span

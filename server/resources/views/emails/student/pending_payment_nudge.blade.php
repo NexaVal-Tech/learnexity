@@ -84,24 +84,12 @@
       <div class="course-card">
         <div class="course-label">Your Enrollment Summary</div>
         <div class="course-name">{{ $enrollment->course_name }}</div>
-        <div class="detail-row">
-          <span>Payment type</span>
-          <span class="detail-val">{{ $isRegistrationFee ? 'Registration fee (one-time)' : ($enrollment->payment_type === 'onetime' ? 'One-time payment' : 'Installment plan (4×)') }}</span>
-        </div>
-        <div class="detail-row">
-          <span>{{ $isRegistrationFee ? 'Registration fee' : 'Total amount' }}</span>
-          <span class="detail-val">{{ strtoupper($enrollment->currency) }} {{ number_format($enrollment->total_amount, 2) }}</span>
-        </div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Payment type:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $isRegistrationFee ? 'Registration fee (one-time)' : ($enrollment->payment_type === 'onetime' ? 'One-time payment' : 'Installment plan (4×)') }}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">{{ $isRegistrationFee ? 'Registration fee' : 'Total amount' }}:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ strtoupper($enrollment->currency) }} {{ number_format($enrollment->total_amount, 2) }}</td></tr></table>
         @if(!$isRegistrationFee && $enrollment->payment_type === 'installment')
-          <div class="detail-row">
-            <span>First installment</span>
-            <span class="detail-val">{{ strtoupper($enrollment->currency) }} {{ number_format($enrollment->installment_amount, 2) }}</span>
-          </div>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">First installment:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ strtoupper($enrollment->currency) }} {{ number_format($enrollment->installment_amount, 2) }}</td></tr></table>
         @endif
-        <div class="detail-row">
-          <span>Learning track</span>
-          <span class="detail-val">{{ ucwords(str_replace('_', ' ', $enrollment->learning_track)) }}</span>
-        </div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Learning track:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ ucwords(str_replace('_', ' ', $enrollment->learning_track)) }}</td></tr></table>
       </div>
 
       @if($isRegistrationFee)
@@ -130,7 +118,7 @@
 
     <div class="footer">
       &copy; {{ date('Y') }} Learnexity &nbsp;·&nbsp;
-      <a href="{{ env('FRONTEND_URL') }}">learnexity.org</a>
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}">learnexity.org</a>
     </div>
 
   </div>

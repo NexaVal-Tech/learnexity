@@ -87,7 +87,7 @@
               <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;">
                 <tr>
                   <td align="center">
-                    <a href="{{ env('ADMIN_URL', env('FRONTEND_URL', 'http://localhost:3000')) }}/admin/consultations"
+                    <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/admin/consultations"
                        style="display:inline-block;background:#4A3AFF;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600;letter-spacing:0.02em;">
                       View in Admin Dashboard →
                     </a>

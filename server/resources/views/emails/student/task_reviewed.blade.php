@@ -47,7 +47,7 @@
     </div>
     <div class="footer">
       &copy; {{ date('Y') }} Learnexity &nbsp;·&nbsp;
-      <a href="{{ config('app.frontend_url', env('FRONTEND_URL', 'https://learnexity.org')) }}">learnexity.org</a>
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}">learnexity.org</a>
     </div>
   </div>
 </body>

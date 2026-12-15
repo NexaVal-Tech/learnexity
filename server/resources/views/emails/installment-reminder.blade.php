@@ -139,22 +139,11 @@
         <div class="payment-details">
             <h3>Payment Details</h3>
             
-            <div class="detail-row">
-                <span class="detail-label">Installment:</span>
-                <span class="detail-value">{{ $installmentNumber }} of {{ $totalInstallments }}</span>
-            </div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Installment:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $installmentNumber }} of {{ $totalInstallments }}</td></tr></table>
             
-            <div class="detail-row">
-                <span class="detail-label">Amount Due:</span>
-                <span class="detail-value amount">
-                    {{ $currency === 'NGN' ? '₦' : '$' }}{{ number_format($amount, 2) }}
-                </span>
-            </div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Amount Due:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $currency === 'NGN' ? '₦' : '$' }}{{ number_format($amount, 2) }}</td></tr></table>
             
-            <div class="detail-row">
-                <span class="detail-label">Due Date:</span>
-                <span class="detail-value">{{ $dueDate->format('F j, Y') }}</span>
-            </div>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Due Date:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $dueDate->format('F j, Y') }}</td></tr></table>
         </div>
 
         <div style="text-align: center;">

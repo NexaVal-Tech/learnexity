@@ -661,6 +661,7 @@ class AdminCourseController extends Controller
             'instructors'    => $course->course_instructors ?? [],
             'compare_prices' => $course->compare_prices ?? (object) [],
             'page_layout'    => \App\Support\CourseLayout::sanitize($course->page_layout ?? []),
+            'page_copy'      => (object) ($course->page_copy ?? []),
         ]);
     }
 

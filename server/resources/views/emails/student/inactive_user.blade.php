@@ -110,7 +110,7 @@
       </div>
 
       <div class="cta-wrap">
-        <a href="{{ env('FRONTEND_URL', 'https://learnexity.org') }}/user/dashboard" class="btn">
+        <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/user/dashboard" class="btn">
           Resume Learning →
         </a>
       </div>
@@ -126,8 +126,8 @@
 
     <div class="footer">
       &copy; {{ date('Y') }} Learnexity &nbsp;·&nbsp;
-      <a href="{{ env('FRONTEND_URL') }}">learnexity.org</a> &nbsp;·&nbsp;
-      <a href="{{ env('FRONTEND_URL') }}/user/settings">Unsubscribe</a>
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}">learnexity.org</a> &nbsp;·&nbsp;
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/user/settings">Unsubscribe</a>
     </div>
 
   </div>

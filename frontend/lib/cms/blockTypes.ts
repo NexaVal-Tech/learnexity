@@ -14,7 +14,8 @@ export type BlockCategory =
   | 'Team'
   | 'Kids'
   | 'Refer & Earn'
-  | 'Legal';
+  | 'Legal'
+  | 'Consultation';
 
 export interface BlockDefinition<D extends CmsData = CmsData> {
   /** Stored in each section's `type`. Never rename a type once shipped —

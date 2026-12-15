@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Gift, Layers, Cpu, Rocket, type LucideIcon } from "lucide-react";
 import type { Course } from "@/lib/api";
 import { API_URL, BRAND, PATHWAYS, courseHref, type PathwayKey } from "./pathways";
+import { useCoursePageCopy, usePathways } from "@/lib/cms/coursePage";
 import { CmsImage } from "@/components/cms/ui";
 import { imageUrl } from "./pathways";
 import { RADIUS, RADIUS_SM } from "./CatalogTheme";
@@ -70,6 +71,7 @@ function metaLine(course: Course): string {
 function CourseCard({ course, pathway, dark = false, popular = false }: { course: Course; pathway: PathwayKey; dark?: boolean; popular?: boolean }) {
   const img = course.hero_image ? imageUrl(course.hero_image, "") : "";
   const meta = metaLine(course);
+  const popularLabel = useCoursePageCopy().catalog.popularBadge;
   return (
     <Link
       href={courseHref(course, pathway)}
@@ -92,7 +94,7 @@ function CourseCard({ course, pathway, dark = false, popular = false }: { course
         )}
         {(popular || (course.is_free && pathway !== "free")) && (
           <div className="absolute top-3 left-3 flex gap-2">
-            {popular && <Badge>Popular</Badge>}
+            {popular && <Badge>{popularLabel}</Badge>}
             {course.is_free && pathway !== "free" && <Badge>Free</Badge>}
           </div>
         )}
@@ -141,11 +143,12 @@ function StateMessage({ error, onRetry, emptyText, dark = false }: { error: stri
 }
 
 function Outcome({ pathway, accent, dark = false }: { pathway: PathwayKey; accent: string; dark?: boolean }) {
-  const p = PATHWAYS[pathway];
+  const p = usePathways()[pathway];
+  const label = useCoursePageCopy().catalog.outcomeLabel;
   if (dark) {
     return (
       <div className="p-5 border border-white/10 relative z-10 text-white/85" style={{ borderRadius: RADIUS_SM, background: "rgba(255,255,255,0.05)" }}>
-        <strong className="text-white">Outcome:</strong> {p.outcome}
+        <strong className="text-white">{label}</strong> {p.outcome}
         {p.outcomeNote && <span className="font-semibold ml-2" style={{ color: "#c9c3ff" }}>{p.outcomeNote}</span>}
       </div>
     );
@@ -155,17 +158,18 @@ function Outcome({ pathway, accent, dark = false }: { pathway: PathwayKey; accen
       className="mt-8 p-5 border text-[var(--text-secondary)]"
       style={{ borderRadius: RADIUS_SM, background: `${accent}0f`, borderColor: `${accent}2e` }}
     >
-      <strong style={{ color: accent }}>Outcome:</strong> {p.outcome}
+      <strong style={{ color: accent }}>{label}</strong> {p.outcome}
       {p.outcomeNote && <em className="ml-1">{p.outcomeNote}</em>}
     </div>
   );
 }
 
 function PathwayHeader({ pathway, flagship = false }: { pathway: PathwayKey; flagship?: boolean }) {
-  const p = PATHWAYS[pathway];
+  const p = usePathways()[pathway];
+  const flagshipLabel = useCoursePageCopy().catalog.flagshipHeader;
   return (
     <div className="mb-8">
-      {flagship && <p className="lx-label mb-1">Flagship Pathway</p>}
+      {flagship && <p className="lx-label mb-1">{flagshipLabel}</p>}
       <h2 className="text-3xl md:text-4xl font-semibold text-[var(--text-primary)]">{p.title}</h2>
       <p className="text-lg text-[var(--text-secondary)] mt-1">{p.tagline}</p>
     </div>
@@ -204,11 +208,12 @@ interface PathwaySectionProps {
 export default function PathwaySection({
   pathway, courses, loading, error, onRetry, viewAllHref, limit, className = "",
 }: PathwaySectionProps) {
-  const p = PATHWAYS[pathway];
+  const p = usePathways()[pathway];
+  const cat = useCoursePageCopy().catalog;
   const { accent } = PATHWAY_STYLE[pathway];
   const shown = limit ? courses.slice(0, limit) : courses;
   const empty = !loading && !error && shown.length === 0;
-  const emptyText = pathway === "free" ? "No free courses available yet." : "New courses in this pathway are coming soon.";
+  const emptyText = pathway === "free" ? cat.emptyFree : cat.emptyText;
   const viewAllLabel = courses.length > shown.length ? `View all ${courses.length} courses` : `Explore ${p.title}`;
   const grid = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6";
 

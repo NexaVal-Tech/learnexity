@@ -40,7 +40,7 @@
         <div class="details">
           <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
             @foreach($details as $label => $value)
-              <tr class="row"><td>{{ $label }}</td><td class="v">{{ $value }}</td></tr>
+              <tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;border-bottom:1px solid #f1f5f9;">{{ rtrim($label, ': ') }}:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;border-bottom:1px solid #f1f5f9;">{{ $value }}</td></tr>
             @endforeach
           </table>
         </div>
@@ -55,7 +55,7 @@
 
     <div class="footer">
       &copy; {{ date('Y') }} Learnexity &nbsp;·&nbsp;
-      <a href="{{ config('app.frontend_url', env('FRONTEND_URL', 'https://learnexity.org')) }}">learnexity.org</a>
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}">learnexity.org</a>
     </div>
   </div>
 </body>

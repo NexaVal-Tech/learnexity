@@ -4,7 +4,8 @@
 // components/navbar/Navbar.tsx and components/footer/Footer.tsx before the
 // CMS. Used until an admin saves their own version, and as the base that
 // saved data is merged over (so fields added later always have a value).
-import type { CmsGlobals, FooterData, NavbarData, ScholarshipCopy } from './types';
+import type { CmsGlobals, FooterData, NavbarData, NavEntryData, NavPageLink, ScholarshipCopy } from './types';
+import { COURSE_PAGE_DEFAULTS, mergeCoursePage } from './coursePageDefaults';
 
 export const NAVBAR_DEFAULTS: NavbarData = {
   logo: '/images/Logo.png',
@@ -108,6 +109,8 @@ export const GLOBAL_DEFAULTS: CmsGlobals = {
   navbar: NAVBAR_DEFAULTS,
   footer: FOOTER_DEFAULTS,
   scholarship: SCHOLARSHIP_DEFAULTS,
+  navPages: [],
+  coursePage: COURSE_PAGE_DEFAULTS,
 };
 
 /** Fill {placeholders} in CMS copy. */
@@ -121,7 +124,54 @@ export function mergeGlobals(saved: Partial<Record<keyof CmsGlobals, any>> | nul
     navbar: { ...NAVBAR_DEFAULTS, ...(saved?.navbar ?? {}) },
     footer: { ...FOOTER_DEFAULTS, ...(saved?.footer ?? {}) },
     scholarship: { ...SCHOLARSHIP_DEFAULTS, ...dropEmpty(saved?.scholarship) },
+    navPages: cleanNavPages((saved as any)?.nav_pages),
+    coursePage: mergeCoursePage((saved as any)?.course_page),
   };
+}
+
+function cleanNavPages(v: unknown): NavPageLink[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((p) => p && typeof p.href === 'string' && p.href.startsWith('/') && !p.href.startsWith('//') && typeof p.label === 'string' && p.label.trim())
+    .map((p) => ({
+      label: String(p.label).slice(0, 60),
+      href: String(p.href),
+      placement: p.placement === 'top' ? 'top' : 'group',
+      group: String(p.group || 'Learn More').slice(0, 40),
+      order: Number(p.order) || 0,
+    }));
+}
+
+/**
+ * Navbar entries with the CMS pages the admin placed in the menu merged in.
+ * Pages already linked somewhere in the menu are skipped (no duplicates).
+ */
+export function withNavPages(entries: NavEntryData[] | undefined, pages: NavPageLink[] | undefined): NavEntryData[] {
+  const out: NavEntryData[] = (entries ?? []).map((e) => (e.kind === 'group' ? { ...e, items: [...(e.items ?? [])] } : e));
+  if (!pages?.length) return out;
+  const norm = (h?: string) => (h || '').replace(/\/+$/, '') || '/';
+  const linked = new Set<string>();
+  out.forEach((e) => {
+    if (e.href) linked.add(norm(e.href));
+    (e.items ?? []).forEach((i) => linked.add(norm(i.href)));
+  });
+  const sorted = [...pages].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
+  for (const p of sorted) {
+    if (linked.has(norm(p.href))) continue;
+    linked.add(norm(p.href));
+    if (p.placement === 'top') {
+      out.push({ kind: 'link', label: p.label, href: p.href });
+      continue;
+    }
+    const name = (p.group || 'Learn More').trim();
+    let g = out.find((e) => e.kind === 'group' && e.label.trim().toLowerCase() === name.toLowerCase());
+    if (!g) {
+      g = { kind: 'group', label: name, items: [] };
+      out.push(g);
+    }
+    g.items = [...(g.items ?? []), { label: p.label, href: p.href, description: '', coursePanel: 'none' }];
+  }
+  return out;
 }
 
 /** Empty strings in saved copy fall back to the default text. */

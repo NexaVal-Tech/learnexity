@@ -37,6 +37,8 @@ return [
 
     // Largest video the CMS media library accepts (uploaded in pieces).
     'cms_video_max_mb' => (int) env('CMS_VIDEO_MAX_MB', 2048),
+    // Days a "pay without logging in" link stays valid (App\Support\PayLink).
+    'pay_link_days' => (int) env('PAY_LINK_DAYS', 14),
 
     'frontend_url' => env('FRONTEND_URL', 'https://learnexity.org'),
 

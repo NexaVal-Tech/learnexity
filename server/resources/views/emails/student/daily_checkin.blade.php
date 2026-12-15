@@ -54,7 +54,7 @@
       <p class="text" style="margin-top:24px;">Consistency is the secret — even 20 minutes today keeps you ahead of the curve.</p>
 
       <p style="text-align:center; margin:28px 0;">
-        <a href="{{ env('FRONTEND_URL','https://learnexity.org') }}/user/dashboard" class="btn">Go to My Dashboard →</a>
+        <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/user/dashboard" class="btn">Go to My Dashboard →</a>
       </p>
 
       <p style="text-align:center; margin:0 0 8px;">
@@ -64,7 +64,7 @@
 
     <div class="footer">
       {{ date('Y') }} Learnexity ·
-      <a href="{{ env('FRONTEND_URL') }}/user/settings" style="color:#4A3AFF;">Manage email preferences</a>
+      <a href="{{ (config('app.frontend_url') ?: 'https://learnexity.org') }}/user/settings" style="color:#4A3AFF;">Manage email preferences</a>
     </div>
   </div>
 </body>

@@ -9,6 +9,7 @@ import { useRouter } from "next/router";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "@/lib/api";
 import UserDashboardLayout from "@/components/layout/UserDashboardLayout";
+import { savePostLoginRedirect } from "@/lib/postLoginRedirect";
 
 type Track = "self_paced" | "group_mentorship" | "one_on_one" | "intermediate";
 
@@ -25,7 +26,7 @@ export default function PaymentStartPage() {
       return;
     }
     if (!user) {
-      sessionStorage.setItem("post_login_redirect", router.asPath);
+      savePostLoginRedirect();
       router.replace("/user/auth/login");
       return;
     }
@@ -46,7 +47,9 @@ export default function PaymentStartPage() {
       } catch (e: any) {
         const existing = e?.response?.data?.enrollment_id;
         if (existing) {
-          if (!cancelled) router.replace(e?.response?.status === 409 ? "/user/dashboard?tab=your-course" : `/user/payment/${existing}`);
+          // The API only answers 409 when the enrollment is already fully paid
+          // (an unpaid one comes back 200 with its id), so send them to the course.
+          if (!cancelled) router.replace("/user/dashboard?tab=your-course");
           return;
         }
         if (!cancelled) setError(e?.response?.data?.message || "We couldn't open your payment page. Please try again or contact support.");

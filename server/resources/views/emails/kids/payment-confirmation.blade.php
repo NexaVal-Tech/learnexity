@@ -193,46 +193,15 @@
 
             <div class="info-box">
                 <h3>Payment Details</h3>
-                <div class="info-row">
-                    <span class="info-label">Amount Paid:</span>
-                    <span class="info-value">
-                        {{ $enrollment->currency === 'NGN' ? '₦' : '$' }}{{ number_format($amount ?? $enrollment->amount_paid, 0) }}
-                    </span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Transaction ID:</span>
-                    <span class="info-value" style="font-size:12px; font-family:monospace;">{{ $enrollment->transaction_id }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Track:</span>
-                    <span class="info-value">{{ ucwords(str_replace('_', ' ', $enrollment->chosen_track)) }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Session Format:</span>
-                    <span class="info-value">
-                        {{ $enrollment->session_type === 'one_on_one' ? 'One-on-One Coaching' : 'Live Classes (3–5 kids)' }}
-                    </span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Payment Plan:</span>
-                    <span class="info-value">
-                        {{ $enrollment->payment_type === 'onetime' ? 'Pay in Full' : '3 Monthly Payments' }}
-                    </span>
-                </div>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Amount Paid:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->currency === 'NGN' ? '₦' : '$' }}{{ number_format($amount ?? $enrollment->amount_paid, 0) }}</td></tr></table>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Transaction ID:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;font-size:12px; font-family:monospace;">{{ $enrollment->transaction_id }}</td></tr></table>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Track:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ ucwords(str_replace('_', ' ', $enrollment->chosen_track)) }}</td></tr></table>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Session Format:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->session_type === 'one_on_one' ? 'One-on-One Coaching' : 'Live Classes (3–5 kids)' }}</td></tr></table>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Payment Plan:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->payment_type === 'onetime' ? 'Pay in Full' : '3 Monthly Payments' }}</td></tr></table>
                 @if($enrollment->payment_type === 'installment')
-                <div class="info-row">
-                    <span class="info-label">Progress:</span>
-                    <span class="info-value">
-                        {{ $enrollment->installments_paid }} of {{ $enrollment->total_installments }} paid
-                    </span>
-                </div>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Progress:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;">{{ $enrollment->installments_paid }} of {{ $enrollment->total_installments }} paid</td></tr></table>
                 @if($enrollment->next_payment_due && $enrollment->payment_status !== 'completed')
-                <div class="info-row">
-                    <span class="info-label">Next Payment Due:</span>
-                    <span class="info-value" style="color:#f59e0b; font-weight:700;">
-                        {{ \Carbon\Carbon::parse($enrollment->next_payment_due)->format('F j, Y') }}
-                    </span>
-                </div>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid #eef0f4;"><tr><td style="padding:9px 16px 9px 0;font-size:14px;line-height:1.5;color:#64748b;vertical-align:top;white-space:nowrap;">Next Payment Due:</td><td style="padding:9px 0 9px 16px;font-size:14px;line-height:1.5;color:#0F172A;font-weight:700;text-align:right;vertical-align:top;color:#f59e0b; font-weight:700;">{{ \Carbon\Carbon::parse($enrollment->next_payment_due)->format('F j, Y') }}</td></tr></table>
                 @endif
                 @endif
             </div>
