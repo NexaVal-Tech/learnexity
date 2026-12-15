@@ -313,11 +313,11 @@
     <section id="register" class="py-24 bg-brand-card/50 relative border-t border-white/5">
         <div class="max-w-6xl mx-auto px-6">
             <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-serif font-bold mb-4">Choose Your Path</h2>
-                <p class="text-gray-400 text-lg max-w-2xl mx-auto">Select the level of access that best aligns with your career goals.</p>
+                <h2 id="tiersTitle" class="text-4xl md:text-5xl font-serif font-bold mb-4">Choose Your Path</h2>
+                <p id="tiersSubtitle" class="text-gray-400 text-lg max-w-2xl mx-auto">Select the level of access that best aligns with your career goals.</p>
             </div>
 
-            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <div id="tiersGrid" class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                 
                 <!-- Free Tier -->
                 <div class="glass-panel rounded-3xl p-8 border border-white/10 hover:border-white/30 transition-colors flex flex-col h-full">
@@ -335,15 +335,15 @@
                             <svg class="w-5 h-5 text-green-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                             Join our WhatsApp community
                         </li>
-                        <li class="flex items-center gap-3 text-gray-600">
+                        <li data-premium-only class="flex items-center gap-3 text-gray-600">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             <span class="line-through">Access to event recordings</span>
                         </li>
-                        <li class="flex items-center gap-3 text-gray-600">
+                        <li data-premium-only class="flex items-center gap-3 text-gray-600">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             <span class="line-through">Live Q&A with speakers</span>
                         </li>
-                        <li class="flex items-center gap-3 text-gray-600">
+                        <li data-premium-only class="flex items-center gap-3 text-gray-600">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             <span class="line-through">1-Hour Career/Monetization Consultation</span>
                         </li>
@@ -354,7 +354,7 @@
                 </div>
 
                 <!-- Premium Tier -->
-                <div class="glass-panel rounded-3xl p-8 border border-brand-accent relative flex flex-col h-full transform md:-translate-y-4 shadow-2xl shadow-brand-accent/10">
+                <div id="premiumCard" class="glass-panel rounded-3xl p-8 border border-brand-accent relative flex flex-col h-full transform md:-translate-y-4 shadow-2xl shadow-brand-accent/10">
                     <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-brand-accent text-brand-dark px-4 py-1 rounded-full text-sm font-bold uppercase tracking-wide">
                         Recommended
                     </div>
@@ -780,6 +780,19 @@
 
             const freeBtn = document.getElementById('freeBtn');
             const premiumBtn = document.getElementById('premiumBtn');
+
+            // Premium switched off (or price 0) in admin → free registration only:
+            // hide the Premium card and the crossed-out Premium perks, centre the free card.
+            if (settings.premium_offered === false) {
+                document.getElementById('premiumCard').classList.add('hidden');
+                document.querySelectorAll('[data-premium-only]').forEach((el) => el.classList.add('hidden'));
+                const grid = document.getElementById('tiersGrid');
+                grid.classList.remove('md:grid-cols-2', 'max-w-4xl');
+                grid.classList.add('max-w-md');
+                document.getElementById('tiersTitle').textContent = 'Reserve Your Free Spot';
+                document.getElementById('tiersSubtitle').textContent = 'Registration is free. Secure your live access below.';
+            }
+
             if (!settings.registration_open) {
                 [freeBtn, premiumBtn].forEach((b) => { b.disabled = true; b.textContent = 'Registration closed'; b.classList.add('opacity-60', 'cursor-not-allowed'); });
             } else if (!settings.premium_open) {

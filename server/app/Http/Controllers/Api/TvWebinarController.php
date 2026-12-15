@@ -34,6 +34,10 @@ class TvWebinarController extends Controller
         $country = $this->countryCode();
         $paystack = $s->usesPaystackFor($country);
         $seatsLeft = $s->premiumSeatsLeft();
+        $price = $paystack ? (float) $s->price_ngn : (float) $s->price_usd;
+        // Premium switched off in admin, or its price set to 0 → free registration only
+        // (the page hides the Premium card). Sold out still shows it as "Sold out".
+        $premiumOffered = (bool) $s->premium_open && $price > 0;
 
         return response()->json([
             'title'             => $s->title,
@@ -41,9 +45,10 @@ class TvWebinarController extends Controller
             'event_time_label'  => $s->event_time_label,
             'whatsapp_number'   => $s->whatsapp_number,
             'registration_open' => (bool) $s->registration_open,
-            'premium_open'      => (bool) $s->premium_open && ($seatsLeft === null || $seatsLeft > 0),
+            'premium_offered'   => $premiumOffered,
+            'premium_open'      => $premiumOffered && ($seatsLeft === null || $seatsLeft > 0),
             'premium_seats_left'=> $seatsLeft,
-            'price'             => $paystack ? (float) $s->price_ngn : (float) $s->price_usd,
+            'price'             => $price,
             'currency'          => $paystack ? 'NGN' : 'USD',
             'provider'          => $paystack ? 'paystack' : 'stripe',
         ]);

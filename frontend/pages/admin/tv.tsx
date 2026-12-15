@@ -190,6 +190,10 @@ function SettingsPanel({ onSaved }: { onSaved: () => void }) {
           <input type="checkbox" checked={s.premium_open} onChange={(e) => set('premium_open', e.target.checked)} className="accent-[#4A3AFF]" />
           Premium pass on sale
         </label>
+        <p className="md:col-span-2 -mt-2 text-xs text-gray-500 dark:text-gray-400">
+          Turn this off, or set the Premium price to 0, to offer <strong>free registration only</strong> — the Premium card is hidden from the page and nobody can pay.
+          {(!s.premium_open || !(s.price_usd > 0)) && <span className="ml-1 font-semibold text-[#4A3AFF]">Currently: free registration only.</span>}
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
