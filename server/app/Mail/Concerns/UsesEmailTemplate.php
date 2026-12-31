@@ -25,6 +25,21 @@ trait UsesEmailTemplate
 {
     abstract protected function emailTemplateKey(): string;
 
+    /**
+     * Respect the on/off switches in Website CMS → Emails (App\Support\EmailSwitches).
+     * Runs for direct and queued sends alike; a switched-off email is simply
+     * skipped (and logged), never retried.
+     */
+    public function send($mailer)
+    {
+        $key = $this->emailTemplateKey();
+        if (! \App\Support\EmailSwitches::allows($key)) {
+            \Illuminate\Support\Facades\Log::info('✉️ Email skipped — switched off in Website CMS → Emails', ['email' => $key]);
+            return null;
+        }
+        return parent::send($mailer);
+    }
+
     protected function emailTemplateVars(): array
     {
         return [];

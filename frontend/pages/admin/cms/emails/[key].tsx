@@ -158,6 +158,35 @@ export default function EmailTemplateEditor() {
                 </button>
               </div>
 
+              {/* On/off status */}
+              {detail.locked ? (
+                <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">This email is always sent — it&apos;s needed for sign-ups and payments.</p>
+              ) : detail.enabled === false || (detail.all_paused && !detail.admin_sent) ? (
+                <div className="mb-4 px-4 py-3 rounded-lg text-sm flex flex-wrap items-center gap-3 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                  <span className="flex-1">
+                    {detail.enabled === false
+                      ? "This email is turned off — it is not being sent to anyone."
+                      : "This email is on, but all emails are paused (Website CMS → Emails → Pause all emails)."}
+                  </span>
+                  {detail.enabled === false && (
+                    <button
+                      onClick={async () => {
+                        try {
+                          const r = await emailTemplatesAdmin.setEnabled(detail.key, true);
+                          setDetail({ ...detail, enabled: r.enabled });
+                          setToast({ text: r.message, kind: "ok" });
+                        } catch (e) {
+                          setToast({ text: apiErrorMessage(e, "Couldn't turn it on."), kind: "error" });
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-[#4A3AFF] text-white text-xs font-semibold"
+                    >
+                      Turn on
+                    </button>
+                  )}
+                </div>
+              ) : null}
+
               {toast && (
                 <div className={`mb-4 px-4 py-3 rounded-lg text-sm flex ${toast.kind === "ok" ? "bg-green-50 text-green-800 dark:bg-green-500/15 dark:text-green-300" : "bg-red-50 text-red-800 dark:bg-red-500/15 dark:text-red-300"}`}>
                   <span className="flex-1">{toast.text}</span>

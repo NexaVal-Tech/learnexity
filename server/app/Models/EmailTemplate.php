@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Schema;
  */
 class EmailTemplate extends Model
 {
-    protected $fillable = ['key', 'subject', 'customize_body', 'heading', 'body', 'button_label', 'updated_by'];
+    protected $fillable = ['key', 'enabled', 'subject', 'customize_body', 'heading', 'body', 'button_label', 'updated_by'];
 
-    protected $casts = ['customize_body' => 'boolean'];
+    protected $casts = ['customize_body' => 'boolean', 'enabled' => 'boolean'];
 
     /** @var array<string, array{0:int, 1:?EmailTemplate}> short per-process cache (queue workers live long) */
     private static array $cache = [];

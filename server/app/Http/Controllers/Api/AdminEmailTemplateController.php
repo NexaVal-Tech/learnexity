@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\EmailTemplate;
+use App\Support\EmailSwitches;
 use App\Support\EmailTemplateRegistry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -40,12 +41,51 @@ class AdminEmailTemplateController extends Controller
                 'label'       => $def['label'],
                 'group'       => $def['group'],
                 'description' => $def['description'],
-                'customized'  => (bool) $row,
+                'customized'  => $this->hasCustomText($row),
                 'customize_body' => (bool) $row?->customize_body,
+                'enabled'     => EmailSwitches::isEnabled($key),
+                'locked'      => EmailSwitches::isLocked($key),
+                'admin_sent'  => in_array($key, EmailSwitches::ADMIN_SENT, true),
                 'updated_at'  => $row?->updated_at,
             ];
         }
-        return response()->json(['templates' => $list]);
+        return response()->json(['templates' => $list, 'all_paused' => EmailSwitches::allPaused()]);
+    }
+
+    // PUT /api/admin/cms/emails/{key}/enabled  { enabled: bool }
+    public function setEnabled(Request $request, string $key)
+    {
+        abort_unless(EmailTemplateRegistry::get($key), 404);
+        $data = $request->validate(['enabled' => 'required|boolean']);
+        if (EmailSwitches::isLocked($key)) {
+            return response()->json(['message' => 'This email is needed for sign-ups and payments, so it is always sent.'], 422);
+        }
+        EmailTemplate::updateOrCreate(['key' => $key], ['enabled' => (bool) $data['enabled'], 'updated_by' => $request->user()?->id]);
+        EmailTemplate::flushCache();
+
+        return response()->json([
+            'message' => $data['enabled'] ? 'Email turned on — it will be sent again.' : 'Email turned off — it will not be sent.',
+            'enabled' => (bool) $data['enabled'],
+        ]);
+    }
+
+    // PUT /api/admin/cms/email-switches/pause-all  { paused: bool }
+    public function setAllPaused(Request $request)
+    {
+        $data = $request->validate(['paused' => 'required|boolean']);
+        EmailTemplate::updateOrCreate(['key' => EmailSwitches::MASTER_KEY], ['enabled' => ! $data['paused'], 'updated_by' => $request->user()?->id]);
+        EmailTemplate::flushCache();
+
+        return response()->json([
+            'message' => $data['paused'] ? 'All emails paused (except sign-up verification, payment confirmations and emails you send yourself).' : 'Emails resumed.',
+            'all_paused' => (bool) $data['paused'],
+        ]);
+    }
+
+    private function hasCustomText(?EmailTemplate $row): bool
+    {
+        return $row !== null && ($row->customize_body || trim((string) $row->subject) !== ''
+            || trim((string) $row->heading) !== '' || trim((string) $row->body) !== '' || trim((string) $row->button_label) !== '');
     }
 
     // GET /api/admin/cms/emails/{key}
@@ -61,7 +101,11 @@ class AdminEmailTemplateController extends Controller
             'description'  => $def['description'],
             'placeholders' => collect($def['placeholders'])->map(fn ($p, $name) => ['name' => $name, 'label' => $p[0], 'sample' => $p[1]])->values(),
             'defaults'     => $def['defaults'],
-            'template'     => $row ? [
+            'enabled'      => EmailSwitches::isEnabled($key),
+            'locked'       => EmailSwitches::isLocked($key),
+            'all_paused'   => EmailSwitches::allPaused(),
+            'admin_sent'   => in_array($key, EmailSwitches::ADMIN_SENT, true),
+            'template'     => $this->hasCustomText($row) ? [
                 'subject'        => $row->subject,
                 'customize_body' => $row->customize_body,
                 'heading'        => $row->heading,
@@ -102,7 +146,13 @@ class AdminEmailTemplateController extends Controller
     public function destroy(string $key)
     {
         abort_unless(EmailTemplateRegistry::get($key), 404);
-        EmailTemplate::where('key', $key)->delete();
+        // Clears the custom wording only — the on/off switch is kept.
+        $row = EmailTemplate::where('key', $key)->first();
+        if ($row && $row->enabled === false) {
+            $row->update(['subject' => null, 'customize_body' => false, 'heading' => null, 'body' => null, 'button_label' => null]);
+        } elseif ($row) {
+            $row->delete();
+        }
         EmailTemplate::flushCache();
 
         return response()->json(['message' => 'Reset to the original email.']);

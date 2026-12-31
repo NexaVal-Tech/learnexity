@@ -43,6 +43,12 @@ export interface EmailTemplateListItem {
   description: string;
   customized: boolean;
   customize_body: boolean;
+  /** Off = this email is not sent. */
+  enabled: boolean;
+  /** Sign-up verification / payment confirmation — always sent. */
+  locked: boolean;
+  /** Sent by an admin clicking a button — not affected by "Pause all". */
+  admin_sent: boolean;
   updated_at: string | null;
 }
 
@@ -52,6 +58,10 @@ export interface EmailTemplateDetail {
   description: string;
   placeholders: { name: string; label: string; sample: string }[];
   defaults: { subject: string; heading: string; body: string; button: string };
+  enabled?: boolean;
+  locked?: boolean;
+  all_paused?: boolean;
+  admin_sent?: boolean;
   template: {
     subject: string | null;
     customize_body: boolean;
@@ -71,7 +81,11 @@ export interface EmailTemplateInput {
 }
 
 export const emailTemplatesAdmin = {
-  list: () => adminApi.get<{ templates: EmailTemplateListItem[] }>("/api/admin/cms/emails"),
+  list: () => adminApi.get<{ templates: EmailTemplateListItem[]; all_paused: boolean }>("/api/admin/cms/emails"),
+  setEnabled: (key: string, enabled: boolean) =>
+    adminApi.put<{ message: string; enabled: boolean }>(`/api/admin/cms/emails/${encodeURIComponent(key)}/enabled`, { enabled }),
+  setAllPaused: (paused: boolean) =>
+    adminApi.put<{ message: string; all_paused: boolean }>("/api/admin/cms/email-switches/pause-all", { paused }),
   get: (key: string) => adminApi.get<EmailTemplateDetail>(`/api/admin/cms/emails/${encodeURIComponent(key)}`),
   save: (key: string, input: EmailTemplateInput) => adminApi.put(`/api/admin/cms/emails/${encodeURIComponent(key)}`, input),
   reset: (key: string) => adminApi.delete(`/api/admin/cms/emails/${encodeURIComponent(key)}`),

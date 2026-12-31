@@ -507,6 +507,8 @@ Route::middleware(['admin.auth', 'throttle:api'])->prefix('admin')->group(functi
 
         // Email templates (Website CMS → Emails)
         Route::get('/emails',                [\App\Http\Controllers\Api\AdminEmailTemplateController::class, 'index']);
+        Route::put('/emails/{key}/enabled',  [\App\Http\Controllers\Api\AdminEmailTemplateController::class, 'setEnabled']);
+        Route::put('/email-switches/pause-all', [\App\Http\Controllers\Api\AdminEmailTemplateController::class, 'setAllPaused']);
         Route::get('/emails/{key}',          [\App\Http\Controllers\Api\AdminEmailTemplateController::class, 'show']);
         Route::put('/emails/{key}',          [\App\Http\Controllers\Api\AdminEmailTemplateController::class, 'update']);
         Route::delete('/emails/{key}',       [\App\Http\Controllers\Api\AdminEmailTemplateController::class, 'destroy']);
